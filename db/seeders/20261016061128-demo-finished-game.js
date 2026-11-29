@@ -5,10 +5,10 @@ module.exports = {
     const db = queryInterface.sequelize;
 
     // 1. Find the host created by the first seeder
-    const [[host]] = await db.query(
-      "SELECT host_id FROM hosts WHERE username = 'demo_host_alpha'"
+        const [[host]] = await db.query(
+      "SELECT user_id AS host_id FROM users WHERE school_id = '2099-0101'"
     );
-    if (!host) throw new Error('demo_host_alpha not found. Run the demo-hosts seeder first.');
+    if (!host) throw new Error('Host 2099-0101 not found. Run the demo-users seeder first.');
 
     // 2. Question set
     await queryInterface.bulkInsert('question_sets', [{
@@ -60,8 +60,8 @@ module.exports = {
       host_id: host.host_id,
       question_set_id: set.question_set_id,
       join_code: '482913',
-      status: 'closed',
-      end_reason: 'completed',
+      status: 'ended',
+      end_reason: 'questions_ran_out',
       created_at: new Date('2026-10-16T02:00:00Z'),
       started_at: new Date('2026-10-16T02:01:00Z'),
       ended_at: new Date('2026-10-16T02:08:00Z'),
