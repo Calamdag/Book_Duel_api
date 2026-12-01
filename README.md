@@ -102,3 +102,7 @@ Design change: `question_sets.host_id` and `sessions.host_id` reference `users.u
 | npm run db:check | Counts the rows in every table |
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
+
+## Week 11 evidence
+
+Screenshots, design notes, branches and pull requests: see [docs/week11-evidence.md](docs/week11-evidence.md).
