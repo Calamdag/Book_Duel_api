@@ -126,5 +126,6 @@ These accounts come from the seed data (`npm run db:seed`, or `npm run db:reset`
 | 2099-0005 | PLAYER | Demo Never Joined |
 | 2099-0101 | HOST | Demo Host Alpha |
 | 2099-0102 | HOST | Demo Host Beta |
+| 2099-0900 | ADMIN | Demo Admin |
 
 The password of every demo account is `Duel-Reads-731`. It is a public test password: never use it for a real account.
