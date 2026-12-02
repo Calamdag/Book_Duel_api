@@ -3,7 +3,7 @@
 Backend API for Book-Duel, a tournament game for the SorSU Bulan Campus library.
 CS 313 Software Engineering 1, A.Y. 2026-2027.
 
-- Developer: Dave Mikael Calamdag Calamdag, BSCS 3-1
+- Developer: Dave Mikael Calamdag, BSCS 3-1
 - Group and game concept: Team 1
 
 This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
@@ -25,7 +25,13 @@ cd Book_Duel_api
 npm install
 ```
 
-Copy `.env.example` to `.env`, then put your own PostgreSQL password in `DB_PASSWORD`.
+Copy `.env.example` to `.env`, then put your own PostgreSQL password in `DB_PASSWORD`. Make a login secret and put it in `JWT_SECRET`:
+
+```
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Then create and fill the database:
 
 ```
 npm run db:create     (first time only)
@@ -47,6 +53,9 @@ npm run dev
 | DB_USER | postgres | Database user |
 | DB_PASSWORD | (your own) | Database password. Never commit this. |
 | HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
+| JWT_SECRET | (64 random hex characters) | Signs login tokens. Never commit this. |
+| JWT_EXPIRES_IN | 1h | How long a login token stays valid |
+| CORS_ORIGINS | http://localhost:5173 | Web pages allowed to read the API from a browser, separated by commas |
 
 ## Endpoints (Hub Contract v1.2)
 
@@ -68,7 +77,7 @@ Base URL: `http://localhost:3001/api/v1`
 | POST | /sessions/{code}/players | Any signed-in account | Join a game, or rejoin it and get the same seat back | 201 new seat, 200 rejoin (409 started, ended, full or nickname taken) |
 | GET | /sessions/{code}/players | Anyone | Nicknames, HP and score of the players in a game | 200 |
 
-Until login is built in Week 12, `/question-sets` and `/sessions` read the caller from the `X-Demo-User` header (a school ID such as `2099-0101`). This is not security.
+Login is being added in Week 12. Signed-in callers will send `Authorization: Bearer <token>` with a token from `POST /auth/login`. The Week 11 `X-Demo-User` header no longer works. The `/auth` endpoints are added to this table when they are built.
 
 Game statuses: `waiting`, then `playing`, then `ended`. A game never goes backward. A game holds at most 30 players, and one account has one seat per game.
 
@@ -81,7 +90,7 @@ A player has completed the game when they submitted an answer for every non-void
 ## Tables
 
 - `hosts`: the original host accounts table. It is kept but no longer referenced (see the design change below).
-- `users`: accounts identified by school ID, with full name, email and role (HOST, ADMIN or PLAYER).
+- `users`: accounts identified by school ID, with full name, email, role (HOST, ADMIN or PLAYER) and a bcrypt password hash.
 - `question_sets`: a quiz created by a host.
 - `questions`: the questions inside a set.
 - `choices`: the answer options for each question.
@@ -106,3 +115,16 @@ Design change: `question_sets.host_id` and `sessions.host_id` reference `users.u
 ## Week 11 evidence
 
 Screenshots, design notes, branches and pull requests: see [docs/week11-evidence.md](docs/week11-evidence.md).
+
+## Demo accounts
+
+These accounts come from the seed data (`npm run db:seed`, or `npm run db:reset`). They exist only on a local database. The live server has no seed data.
+
+| School ID | Role | Name |
+|---|---|---|
+| 2099-0001 to 2099-0004 | PLAYER | Demo Player One to Four |
+| 2099-0005 | PLAYER | Demo Never Joined |
+| 2099-0101 | HOST | Demo Host Alpha |
+| 2099-0102 | HOST | Demo Host Beta |
+
+The password of every demo account is `Duel-Reads-731`. It is a public test password: never use it for a real account.
