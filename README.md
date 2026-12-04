@@ -91,8 +91,55 @@ Game statuses: `waiting`, then `playing`, then `ended`. A game never goes backwa
 2. `POST /auth/login` with `school_id` and `password`. The answer holds `token`, `token_type` (`Bearer`) and `expires_in` (seconds).
 3. Send the token on every request that needs a login: `Authorization: Bearer <token>`.
 
-A passwords is 8 to 72 bytes long and has a letter and a number. Only a bcrypt hash is stored, and it is never sent back. A wrong password and an unknown school ID get the same 401 (`INVALID_CREDENTIALS`), so the login cannot be used to find out which accounts exist. No token gives 401 `AUTH_REQUIRED`, and a forged, damaged or expired token gives 401 `INVALID_TOKEN`. The Week 11 `X-Demo-User` header no longer works.
+A password has at least 8 characters, at most 72 bytes, a letter and a number. Only a bcrypt hash is stored, and it is never sent back. A wrong password and an unknown school ID get the same 401 (`INVALID_CREDENTIALS`), so the login cannot be used to find out which accounts exist. No token gives 401 `AUTH_REQUIRED`, and a forged, damaged or expired token gives 401 `INVALID_TOKEN`. The Week 11 `X-Demo-User` header no longer works.
 
 ## Postman
 
-The collection is in `postman/book-duel-week11.postman_collection.json` (Collection v2.1, 52 requests). Run `npm run db:reset` first, then run the folder "Log in (run this folder first)": it saves one token per demo account in collection variables. The other folders are
+The collection is in `postman/book-duel-week11.postman_collection.json` (Collection v2.1, 52 requests). Run `npm run db:reset` first, then run the folder "Log in (run this folder first)": it saves one token per demo account in collection variables. The other folders are "Accounts", "Module 1 - Question sets" and "Module 2 - Sessions and players".
+
+## What "completed" means in my game
+
+A player has completed the game when they submitted an answer for every non-voided round of the session. A player who was eliminated or left before answering every round has completed = false.
+
+## Tables
+
+- `hosts`: the original host accounts table. It is kept but no longer referenced (see the design change below).
+- `users`: accounts identified by school ID, with full name, email, role (HOST, ADMIN or PLAYER) and a bcrypt password hash.
+- `question_sets`: a quiz created by a host.
+- `questions`: the questions inside a set.
+- `choices`: the answer options for each question.
+- `sessions`: one played game, with its join code and status (`waiting`, `playing` or `ended`).
+- `session_players`: one seat per user per session, with nickname and score.
+- `rounds`: one question being played in a session.
+- `answers`: a player's answer to a round.
+
+Design change: `question_sets.host_id` and `sessions.host_id` reference `users.user_id` (role HOST) instead of `hosts`, because the Week 11 kit identifies callers from `users`.
+
+## Database scripts
+
+| Command | What it does |
+|---|---|
+| npm run db:migrate | Runs migrations that have not run yet |
+| npm run db:migrate:status | Lists every migration as up or down |
+| npm run db:seed | Loads the seed data |
+| npm run db:check | Counts the rows in every table |
+| npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
+| npm run check | Runs the same automatic check that GitHub runs after every push |
+
+## Week 11 evidence
+
+Screenshots, design notes, branches and pull requests: see [docs/week11-evidence.md](docs/week11-evidence.md).
+
+## Demo accounts
+
+These accounts come from the seed data (`npm run db:seed`, or `npm run db:reset`). They exist only on a local database. The live server has no seed data.
+
+| School ID | Role | Name |
+|---|---|---|
+| 2099-0001 to 2099-0004 | PLAYER | Demo Player One to Four |
+| 2099-0005 | PLAYER | Demo Never Joined |
+| 2099-0101 | HOST | Demo Host Alpha |
+| 2099-0102 | HOST | Demo Host Beta |
+| 2099-0900 | ADMIN | Demo Admin |
+
+The password of every demo account is `Duel-Reads-731`. It is a public test password: never use it for a real account.
