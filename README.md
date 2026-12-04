@@ -16,6 +16,7 @@ This is my own build of my group's game concept. Every commit in this repository
 | Web framework | Express 5 |
 | Database | PostgreSQL 16 or newer |
 | ORM and migrations | Sequelize 6 with sequelize-cli |
+| Passwords and login | bcryptjs (password hashes) and jsonwebtoken (login tokens) |
 
 ## Setup
 
@@ -66,6 +67,11 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | /health | Anyone | Is the API up and can it reach the database? | 200 (503 when the database is down) |
 | GET | /game-info | Anyone | Slug, name, group, developer, description, player limits, version | 200 |
 | GET | /results | The Hub, with the `X-Hub-Key` header | Finished games, every player, and the top 3. Optional `?since=` | 200 (401 without the key) |
+| POST | /auth/register | Anyone | Create an account. The new account is always a PLAYER, whatever the body says | 201 (400 invalid body, 409 school ID or email taken) |
+| POST | /auth/login | Anyone | Log in with `school_id` and `password`. Answers with a Bearer token | 200 (400 invalid body, 401 INVALID_CREDENTIALS) |
+| GET | /auth/me | Any signed-in account | The account that the token belongs to | 200 (401 no token or INVALID_TOKEN) |
+| GET | /users | ADMIN | List every account (never with a password or hash) | 200 (401, 403) |
+| PATCH | /users/{id}/role | ADMIN | Change an account's role to PLAYER, HOST or ADMIN | 200 (400 invalid role, 404 USER_NOT_FOUND, 409 CANNOT_CHANGE_OWN_ROLE) |
 | POST | /question-sets | HOST or ADMIN | Create a question set | 201 (400 invalid body) |
 | GET | /question-sets | HOST or ADMIN | List the host's own sets (an admin sees all) | 200 |
 | GET | /question-sets/{id} | The owner or ADMIN | Read one set | 200 (404 not found, 403 not yours) |
@@ -77,55 +83,16 @@ Base URL: `http://localhost:3001/api/v1`
 | POST | /sessions/{code}/players | Any signed-in account | Join a game, or rejoin it and get the same seat back | 201 new seat, 200 rejoin (409 started, ended, full or nickname taken) |
 | GET | /sessions/{code}/players | Anyone | Nicknames, HP and score of the players in a game | 200 |
 
-Login is being added in Week 12. Signed-in callers will send `Authorization: Bearer <token>` with a token from `POST /auth/login`. The Week 11 `X-Demo-User` header no longer works. The `/auth` endpoints are added to this table when they are built.
-
 Game statuses: `waiting`, then `playing`, then `ended`. A game never goes backward. A game holds at most 30 players, and one account has one seat per game.
 
-The Postman collection for these endpoints is in `postman/book-duel-week11.postman_collection.json` (Collection v2.1).
+## Logging in
 
-## What "completed" means in my game
+1. `POST /auth/register` with `school_id`, `full_name`, `email` and `password`, or use a demo account (see "Demo accounts" below). A `school_id` is an 8-digit student number, or the demo shape `2099-0001`.
+2. `POST /auth/login` with `school_id` and `password`. The answer holds `token`, `token_type` (`Bearer`) and `expires_in` (seconds).
+3. Send the token on every request that needs a login: `Authorization: Bearer <token>`.
 
-A player has completed the game when they submitted an answer for every non-voided round of the session. A player who was eliminated or left before answering every round has completed = false.
+A passwords is 8 to 72 bytes long and has a letter and a number. Only a bcrypt hash is stored, and it is never sent back. A wrong password and an unknown school ID get the same 401 (`INVALID_CREDENTIALS`), so the login cannot be used to find out which accounts exist. No token gives 401 `AUTH_REQUIRED`, and a forged, damaged or expired token gives 401 `INVALID_TOKEN`. The Week 11 `X-Demo-User` header no longer works.
 
-## Tables
+## Postman
 
-- `hosts`: the original host accounts table. It is kept but no longer referenced (see the design change below).
-- `users`: accounts identified by school ID, with full name, email, role (HOST, ADMIN or PLAYER) and a bcrypt password hash.
-- `question_sets`: a quiz created by a host.
-- `questions`: the questions inside a set.
-- `choices`: the answer options for each question.
-- `sessions`: one played game, with its join code and status (`waiting`, `playing` or `ended`).
-- `session_players`: one seat per user per session, with nickname and score.
-- `rounds`: one question being played in a session.
-- `answers`: a player's answer to a round.
-
-Design change: `question_sets.host_id` and `sessions.host_id` reference `users.user_id` (role HOST) instead of `hosts`, because the Week 11 kit identifies callers from `users`.
-
-## Database scripts
-
-| Command | What it does |
-|---|---|
-| npm run db:migrate | Runs migrations that have not run yet |
-| npm run db:migrate:status | Lists every migration as up or down |
-| npm run db:seed | Loads the seed data |
-| npm run db:check | Counts the rows in every table |
-| npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
-| npm run check | Runs the same automatic check that GitHub runs after every push |
-
-## Week 11 evidence
-
-Screenshots, design notes, branches and pull requests: see [docs/week11-evidence.md](docs/week11-evidence.md).
-
-## Demo accounts
-
-These accounts come from the seed data (`npm run db:seed`, or `npm run db:reset`). They exist only on a local database. The live server has no seed data.
-
-| School ID | Role | Name |
-|---|---|---|
-| 2099-0001 to 2099-0004 | PLAYER | Demo Player One to Four |
-| 2099-0005 | PLAYER | Demo Never Joined |
-| 2099-0101 | HOST | Demo Host Alpha |
-| 2099-0102 | HOST | Demo Host Beta |
-| 2099-0900 | ADMIN | Demo Admin |
-
-The password of every demo account is `Duel-Reads-731`. It is a public test password: never use it for a real account.
+The collection is in `postman/book-duel-week11.postman_collection.json` (Collection v2.1, 52 requests). Run `npm run db:reset` first, then run the folder "Log in (run this folder first)": it saves one token per demo account in collection variables. The other folders are
