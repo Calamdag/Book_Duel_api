@@ -14,6 +14,7 @@ router.use(currentUser);
 
 // Mount your modules here, one line each.
 router.use('/auth', require('./auth.routes'));
+router.use('/users', require('./user.routes'));
 router.use('/question-sets', require('./question-set.routes'));
 router.use('/sessions', require('./session.routes'));
 
