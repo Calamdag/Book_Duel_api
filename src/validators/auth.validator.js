@@ -6,29 +6,32 @@ const idParam = param('id')
   .isInt({ min: 1 }).withMessage('id must be a positive whole number')
   .toInt();
 
-const schoolId = () => body('school_id')           // users.school_id, like 2099-0001
+// users.school_id VARCHAR(20). Two shapes are accepted:
+//   - a real student number: 8 digits
+//   - the demo shape used by the seed data and the automatic check: 2099-0001
+const schoolId = () => body('school_id')
   .exists().withMessage('school_id is required')
   .bail()
   .isString().withMessage('school_id must be text')
   .bail()
   .trim()
-  .matches(/^\d{4}-\d{4}$/).withMessage('school_id must look like 2099-0001 (four digits, a dash, four digits)');
+  .matches(/^(\d{8}|\d{4}-\d{4})$/).withMessage('school_id must be an 8-digit student number, or look like 2099-0001');
 
-const fullName = () => body('full_name')           // users.full_name VARCHAR(100) NOT NULL
+const fullName = () => body('full_name')           // users.full_name VARCHAR(80) NOT NULL
   .exists().withMessage('full_name is required')
   .bail()
   .isString().withMessage('full_name must be text')
   .bail()
   .trim()
-  .isLength({ min: 2, max: 100 }).withMessage('full_name must be 2 to 100 characters long');
+  .isLength({ min: 2, max: 80 }).withMessage('full_name must be 2 to 80 characters long');
 
-const email = () => body('email')                  // users.email VARCHAR(255) NOT NULL, UNIQUE
+const email = () => body('email')                  // users.email VARCHAR(120) NOT NULL, UNIQUE
   .exists().withMessage('email is required')
   .bail()
   .isString().withMessage('email must be text')
   .bail()
   .trim()
-  .isLength({ max: 255 }).withMessage('email must be at most 255 characters long')
+  .isLength({ max: 120 }).withMessage('email must be at most 120 characters long')
   .bail()
   .isEmail().withMessage('email must be a valid email address')
   .bail()
