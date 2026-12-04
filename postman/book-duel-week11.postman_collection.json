@@ -1,13 +1,1123 @@
 {
   "info": {
-    "_postman_id": "8914cf9f-39ad-45ba-b38a-d24ef357de32",
+    "_postman_id": "5c7cfeac-2194-4fcf-8f90-a8578f128db1",
     "name": "Book Duel API - Week 11",
-    "description": "Module 1 (question sets) test cases. Callers are chosen with the X-Demo-User header until login exists in Week 12.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "60132007",
-    "_collection_link": "https://go.postman.co/collection/60132007-8914cf9f-39ad-45ba-b38a-d24ef357de32?source=collection_link"
+    "description": "Module 1 (question sets), Module 2 (sessions and players) and Week 12 accounts. Run the 'Log in' folder first: every other request sends a Bearer token. Run npm run db:reset before a full run.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
+    {
+      "name": "Log in (run this folder first)",
+      "item": [
+        {
+          "name": "L1 Log in as the host - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"a Bearer token came back\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.token).to.be.a(\"string\");",
+                  "  pm.expect(body.token_type).to.eql(\"Bearer\");",
+                  "});",
+                  "pm.collectionVariables.set(\"hostToken\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\": \"{{host}}\", \"password\": \"{{demoPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "L2 Log in as the other host - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"a Bearer token came back\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.token).to.be.a(\"string\");",
+                  "  pm.expect(body.token_type).to.eql(\"Bearer\");",
+                  "});",
+                  "pm.collectionVariables.set(\"otherHostToken\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\": \"{{otherHost}}\", \"password\": \"{{demoPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "L3 Log in as player 1 - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"a Bearer token came back\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.token).to.be.a(\"string\");",
+                  "  pm.expect(body.token_type).to.eql(\"Bearer\");",
+                  "});",
+                  "pm.collectionVariables.set(\"playerToken\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\": \"{{player}}\", \"password\": \"{{demoPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "L4 Log in as player 2 - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"a Bearer token came back\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.token).to.be.a(\"string\");",
+                  "  pm.expect(body.token_type).to.eql(\"Bearer\");",
+                  "});",
+                  "pm.collectionVariables.set(\"player2Token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\": \"{{player2}}\", \"password\": \"{{demoPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "L5 Log in as the admin - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"a Bearer token came back\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.token).to.be.a(\"string\");",
+                  "  pm.expect(body.token_type).to.eql(\"Bearer\");",
+                  "});",
+                  "pm.collectionVariables.set(\"adminToken\", pm.response.json().token);",
+                  "pm.collectionVariables.set(\"adminId\", pm.response.json().user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\": \"{{admin}}\", \"password\": \"{{demoPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "A01 Register a new account - 201",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const n = 1000 + Math.floor(Math.random() * 9000);",
+                  "pm.collectionVariables.set(\"newSchoolId\", \"2098-\" + n);",
+                  "pm.collectionVariables.set(\"newEmail\", \"new.\" + n + \"@demo.test\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"the new account is a PLAYER\", function () {",
+                  "  pm.expect(pm.response.json().user.role).to.eql(\"PLAYER\");",
+                  "});",
+                  "pm.test(\"no password and no hash in the answer\", function () {",
+                  "  pm.expect(pm.response.text()).to.not.match(/password|\\$2[aby]\\$/i);",
+                  "});",
+                  "pm.collectionVariables.set(\"newUserId\", pm.response.json().user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\": \"{{newSchoolId}}\", \"full_name\": \"New Test Player\", \"email\": \"{{newEmail}}\", \"password\": \"{{newPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A02 Register the same school ID again - 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"code is SCHOOL_ID_TAKEN\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"SCHOOL_ID_TAKEN\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\": \"{{newSchoolId}}\", \"full_name\": \"Someone Else\", \"email\": \"someone.else@demo.test\", \"password\": \"{{newPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A03 Register with an email that is taken - 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"code is EMAIL_TAKEN\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"EMAIL_TAKEN\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\": \"2098-0002\", \"full_name\": \"Email Taker\", \"email\": \"player.one@demo.test\", \"password\": \"{{newPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A04 Register and ask for ADMIN - 201, still a PLAYER",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const n = 1000 + Math.floor(Math.random() * 9000);",
+                  "pm.collectionVariables.set(\"tryAdminSchoolId\", \"2097-\" + n);",
+                  "pm.collectionVariables.set(\"tryAdminEmail\", \"try.admin.\" + n + \"@demo.test\");"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"the role in the body was ignored\", function () {",
+                  "  pm.expect(pm.response.json().user.role).to.eql(\"PLAYER\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\": \"{{tryAdminSchoolId}}\", \"full_name\": \"Wants Admin\", \"email\": \"{{tryAdminEmail}}\", \"password\": \"{{newPassword}}\", \"role\": \"ADMIN\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A05 Register with a weak password - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"code is VALIDATION_FAILED\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_FAILED\");",
+                  "});",
+                  "pm.test(\"the details name the password field\", function () {",
+                  "  const fields = pm.response.json().error.details.map(function (d) { return d.field; });",
+                  "  pm.expect(fields).to.include(\"password\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\": \"2098-0003\", \"full_name\": \"Weak Password\", \"email\": \"weak@demo.test\", \"password\": \"abc\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A06 Register with a school ID in the wrong shape - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"code is VALIDATION_FAILED\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_FAILED\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/register",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "register"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\": \"abc\", \"full_name\": \"Bad Id\", \"email\": \"bad.id@demo.test\", \"password\": \"{{newPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A07 Log in with a wrong password - 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"code is INVALID_CREDENTIALS\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"INVALID_CREDENTIALS\");",
+                  "});",
+                  "pm.collectionVariables.set(\"wrongLoginMessage\", pm.response.json().error.message);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\": \"{{player}}\", \"password\": \"Wrong-Pass-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A08 Log in with an unknown school ID - 401, same answer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"code is INVALID_CREDENTIALS\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"INVALID_CREDENTIALS\");",
+                  "});",
+                  "pm.test(\"same message as a wrong password\", function () {",
+                  "  pm.expect(pm.response.json().error.message).to.eql(pm.collectionVariables.get(\"wrongLoginMessage\"));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\": \"2099-9999\", \"password\": \"Wrong-Pass-2026\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A09 Log in with the new account - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"a Bearer token and the account came back\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.token).to.be.a(\"string\");",
+                  "  pm.expect(body.token_type).to.eql(\"Bearer\");",
+                  "  pm.expect(body.expires_in).to.be.above(0);",
+                  "  pm.expect(body.user.school_id).to.eql(pm.collectionVariables.get(\"newSchoolId\"));",
+                  "});",
+                  "pm.collectionVariables.set(\"newToken\", pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"school_id\": \"{{newSchoolId}}\", \"password\": \"{{newPassword}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A10 Read my account with a token - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"it is the new account\", function () {",
+                  "  pm.expect(pm.response.json().user.school_id).to.eql(pm.collectionVariables.get(\"newSchoolId\"));",
+                  "});",
+                  "pm.test(\"no password and no hash in the answer\", function () {",
+                  "  pm.expect(pm.response.text()).to.not.match(/password|\\$2[aby]\\$/i);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{newToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A11 Read my account with no token - 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"code is AUTH_REQUIRED\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"AUTH_REQUIRED\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A12 Read my account with a changed token - 401",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const t = pm.collectionVariables.get(\"playerToken\");",
+                  "// Change one character in the middle of the signature.",
+                  "const i = t.lastIndexOf(\".\") + 5;",
+                  "const c = t[i] === \"A\" ? \"B\" : \"A\";",
+                  "pm.collectionVariables.set(\"changedToken\", t.slice(0, i) + c + t.slice(i + 1));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});",
+                  "pm.test(\"code is INVALID_TOKEN\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"INVALID_TOKEN\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{changedToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A13 The old X-Demo-User header does not work - 401",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 401\", function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "{{host}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A14 A player lists the accounts - 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A15 The admin lists the accounts - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"a list of accounts without any hash\", function () {",
+                  "  const list = pm.response.json();",
+                  "  pm.expect(list).to.be.an(\"array\");",
+                  "  pm.expect(list.length).to.be.at.least(8);",
+                  "  pm.expect(JSON.stringify(list)).to.not.include(\"password_hash\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A16 The admin makes the new account a HOST - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"the role changed\", function () {",
+                  "  pm.expect(pm.response.json().user.role).to.eql(\"HOST\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{newUserId}}/role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{newUserId}}",
+                "role"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role\": \"HOST\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A17 The admin changes their own role - 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 409\", function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});",
+                  "pm.test(\"code is CANNOT_CHANGE_OWN_ROLE\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"CANNOT_CHANGE_OWN_ROLE\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{adminId}}/role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{adminId}}",
+                "role"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role\": \"PLAYER\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A18 The admin sends a role that does not exist - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"code is VALIDATION_FAILED\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_FAILED\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/{{newUserId}}/role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "{{newUserId}}",
+                "role"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role\": \"SUPERUSER\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "A19 The admin changes an account that does not exist - 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 404\", function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});",
+                  "pm.test(\"code is USER_NOT_FOUND\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"USER_NOT_FOUND\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/users/99999/role",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "users",
+                "99999",
+                "role"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"role\": \"HOST\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        }
+      ]
+    },
     {
       "name": "Module 1 - Question sets",
       "item": [
@@ -31,8 +1141,8 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{host}}",
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
                 "type": "text"
               }
             ],
@@ -79,8 +1189,8 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{host}}",
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
                 "type": "text"
               }
             ],
@@ -127,8 +1237,8 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{host}}",
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
                 "type": "text"
               }
             ],
@@ -154,7 +1264,7 @@
           "response": []
         },
         {
-          "name": "04 List without a user - 401",
+          "name": "04 List without a token - 401",
           "event": [
             {
               "listen": "test",
@@ -208,8 +1318,8 @@
             "method": "GET",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{player}}",
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
                 "type": "text"
               }
             ],
@@ -247,8 +1357,8 @@
             "method": "GET",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{host}}",
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
                 "type": "text"
               }
             ],
@@ -288,8 +1398,8 @@
             "method": "GET",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{host}}",
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
                 "type": "text"
               }
             ],
@@ -328,8 +1438,8 @@
             "method": "GET",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{host}}",
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
                 "type": "text"
               }
             ],
@@ -368,8 +1478,8 @@
             "method": "GET",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{host}}",
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
                 "type": "text"
               }
             ],
@@ -408,8 +1518,8 @@
             "method": "PATCH",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{host}}",
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
                 "type": "text"
               }
             ],
@@ -457,8 +1567,8 @@
             "method": "PATCH",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{otherHost}}",
+                "key": "Authorization",
+                "value": "Bearer {{otherHostToken}}",
                 "type": "text"
               }
             ],
@@ -506,8 +1616,8 @@
             "method": "PATCH",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{host}}",
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
                 "type": "text"
               }
             ],
@@ -555,8 +1665,8 @@
             "method": "DELETE",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{host}}",
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
                 "type": "text"
               }
             ],
@@ -602,8 +1712,8 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{player}}",
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
                 "type": "text"
               }
             ],
@@ -655,8 +1765,8 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{host}}",
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
                 "type": "text"
               }
             ],
@@ -816,8 +1926,8 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{player}}",
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
                 "type": "text"
               }
             ],
@@ -871,8 +1981,8 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{player}}",
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
                 "type": "text"
               }
             ],
@@ -923,8 +2033,8 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{player2}}",
+                "key": "Authorization",
+                "value": "Bearer {{player2Token}}",
                 "type": "text"
               }
             ],
@@ -975,8 +2085,8 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{player2}}",
+                "key": "Authorization",
+                "value": "Bearer {{player2Token}}",
                 "type": "text"
               }
             ],
@@ -1029,8 +2139,8 @@
             "method": "PATCH",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{host}}",
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
                 "type": "text"
               }
             ],
@@ -1080,8 +2190,8 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{player2}}",
+                "key": "Authorization",
+                "value": "Bearer {{player2Token}}",
                 "type": "text"
               }
             ],
@@ -1132,8 +2242,8 @@
             "method": "POST",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{player}}",
+                "key": "Authorization",
+                "value": "Bearer {{playerToken}}",
                 "type": "text"
               }
             ],
@@ -1184,8 +2294,8 @@
             "method": "PATCH",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{host}}",
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
                 "type": "text"
               }
             ],
@@ -1235,8 +2345,8 @@
             "method": "DELETE",
             "header": [
               {
-                "key": "X-Demo-User",
-                "value": "{{host}}",
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
                 "type": "text"
               }
             ],
@@ -1347,6 +2457,22 @@
       "value": "2099-0001"
     },
     {
+      "key": "player2",
+      "value": "2099-0002"
+    },
+    {
+      "key": "admin",
+      "value": "2099-0900"
+    },
+    {
+      "key": "demoPassword",
+      "value": "Duel-Reads-731"
+    },
+    {
+      "key": "newPassword",
+      "value": "Fresh-Pass-2026"
+    },
+    {
       "key": "setId",
       "value": ""
     },
@@ -1359,8 +2485,60 @@
       "value": ""
     },
     {
-      "key": "player2",
-      "value": "2099-0002"
+      "key": "hostToken",
+      "value": ""
+    },
+    {
+      "key": "otherHostToken",
+      "value": ""
+    },
+    {
+      "key": "playerToken",
+      "value": ""
+    },
+    {
+      "key": "player2Token",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "adminId",
+      "value": ""
+    },
+    {
+      "key": "newSchoolId",
+      "value": ""
+    },
+    {
+      "key": "newEmail",
+      "value": ""
+    },
+    {
+      "key": "newUserId",
+      "value": ""
+    },
+    {
+      "key": "newToken",
+      "value": ""
+    },
+    {
+      "key": "tryAdminSchoolId",
+      "value": ""
+    },
+    {
+      "key": "tryAdminEmail",
+      "value": ""
+    },
+    {
+      "key": "changedToken",
+      "value": ""
+    },
+    {
+      "key": "wrongLoginMessage",
+      "value": ""
     }
   ]
 }
