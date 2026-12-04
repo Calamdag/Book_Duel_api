@@ -58,7 +58,7 @@ npm run dev
 | JWT_EXPIRES_IN | 1h | How long a login token stays valid |
 | CORS_ORIGINS | http://localhost:5173 | Web pages allowed to read the API from a browser, separated by commas |
 
-## Endpoints (Hub Contract v1.2)
+## Endpoints (Hub Contract v1.3)
 
 Base URL: `http://localhost:3001/api/v1`
 
