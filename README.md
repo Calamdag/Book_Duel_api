@@ -3,7 +3,7 @@
 Backend API for Book-Duel, a tournament game for the SorSU Bulan Campus library.
 CS 313 Software Engineering 1, A.Y. 2026-2027.
 
-- Developer: Dave Mikael Calamdag Calamdag, BSCS 3-1
+- Developer: Dave Mikael Calamdag, BSCS 3-1
 - Group and game concept: Team 1
 
 This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
@@ -16,6 +16,7 @@ This is my own build of my group's game concept. Every commit in this repository
 | Web framework | Express 5 |
 | Database | PostgreSQL 16 or newer |
 | ORM and migrations | Sequelize 6 with sequelize-cli |
+| Passwords and login | bcryptjs (password hashes) and jsonwebtoken (login tokens) |
 
 ## Setup
 
@@ -25,7 +26,13 @@ cd Book_Duel_api
 npm install
 ```
 
-Copy `.env.example` to `.env`, then put your own PostgreSQL password in `DB_PASSWORD`.
+Copy `.env.example` to `.env`, then put your own PostgreSQL password in `DB_PASSWORD`. Make a login secret and put it in `JWT_SECRET`:
+
+```
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Then create and fill the database:
 
 ```
 npm run db:create     (first time only)
@@ -47,8 +54,11 @@ npm run dev
 | DB_USER | postgres | Database user |
 | DB_PASSWORD | (your own) | Database password. Never commit this. |
 | HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
+| JWT_SECRET | (64 random hex characters) | Signs login tokens. Never commit this. |
+| JWT_EXPIRES_IN | 1h | How long a login token stays valid |
+| CORS_ORIGINS | http://localhost:5173 | Web pages allowed to read the API from a browser, separated by commas |
 
-## Endpoints (Hub Contract v1.2)
+## Endpoints (Hub Contract v1.3)
 
 Base URL: `http://localhost:3001/api/v1`
 
@@ -57,6 +67,11 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | /health | Anyone | Is the API up and can it reach the database? | 200 (503 when the database is down) |
 | GET | /game-info | Anyone | Slug, name, group, developer, description, player limits, version | 200 |
 | GET | /results | The Hub, with the `X-Hub-Key` header | Finished games, every player, and the top 3. Optional `?since=` | 200 (401 without the key) |
+| POST | /auth/register | Anyone | Create an account. The new account is always a PLAYER, whatever the body says | 201 (400 invalid body, 409 school ID or email taken) |
+| POST | /auth/login | Anyone | Log in with `school_id` and `password`. Answers with a Bearer token | 200 (400 invalid body, 401 INVALID_CREDENTIALS) |
+| GET | /auth/me | Any signed-in account | The account that the token belongs to | 200 (401 no token or INVALID_TOKEN) |
+| GET | /users | ADMIN | List every account (never with a password or hash) | 200 (401, 403) |
+| PATCH | /users/{id}/role | ADMIN | Change an account's role to PLAYER, HOST or ADMIN | 200 (400 invalid role, 404 USER_NOT_FOUND, 409 CANNOT_CHANGE_OWN_ROLE) |
 | POST | /question-sets | HOST or ADMIN | Create a question set | 201 (400 invalid body) |
 | GET | /question-sets | HOST or ADMIN | List the host's own sets (an admin sees all) | 200 |
 | GET | /question-sets/{id} | The owner or ADMIN | Read one set | 200 (404 not found, 403 not yours) |
@@ -68,11 +83,19 @@ Base URL: `http://localhost:3001/api/v1`
 | POST | /sessions/{code}/players | Any signed-in account | Join a game, or rejoin it and get the same seat back | 201 new seat, 200 rejoin (409 started, ended, full or nickname taken) |
 | GET | /sessions/{code}/players | Anyone | Nicknames, HP and score of the players in a game | 200 |
 
-Until login is built in Week 12, `/question-sets` and `/sessions` read the caller from the `X-Demo-User` header (a school ID such as `2099-0101`). This is not security.
-
 Game statuses: `waiting`, then `playing`, then `ended`. A game never goes backward. A game holds at most 30 players, and one account has one seat per game.
 
-The Postman collection for these endpoints is in `postman/book-duel-week11.postman_collection.json` (Collection v2.1).
+## Logging in
+
+1. `POST /auth/register` with `school_id`, `full_name`, `email` and `password`, or use a demo account (see "Demo accounts" below). A `school_id` is an 8-digit student number, or the demo shape `2099-0001`.
+2. `POST /auth/login` with `school_id` and `password`. The answer holds `token`, `token_type` (`Bearer`) and `expires_in` (seconds).
+3. Send the token on every request that needs a login: `Authorization: Bearer <token>`.
+
+A password has at least 8 characters, at most 72 bytes, a letter and a number. Only a bcrypt hash is stored, and it is never sent back. A wrong password and an unknown school ID get the same 401 (`INVALID_CREDENTIALS`), so the login cannot be used to find out which accounts exist. No token gives 401 `AUTH_REQUIRED`, and a forged, damaged or expired token gives 401 `INVALID_TOKEN`. The Week 11 `X-Demo-User` header no longer works.
+
+## Postman
+
+The collection is in `postman/book-duel-week11.postman_collection.json` (Collection v2.1, 52 requests). Run `npm run db:reset` first, then run the folder "Log in (run this folder first)": it saves one token per demo account in collection variables. The other folders are "Accounts", "Module 1 - Question sets" and "Module 2 - Sessions and players".
 
 ## What "completed" means in my game
 
@@ -81,7 +104,7 @@ A player has completed the game when they submitted an answer for every non-void
 ## Tables
 
 - `hosts`: the original host accounts table. It is kept but no longer referenced (see the design change below).
-- `users`: accounts identified by school ID, with full name, email and role (HOST, ADMIN or PLAYER).
+- `users`: accounts identified by school ID, with full name, email, role (HOST, ADMIN or PLAYER) and a bcrypt password hash.
 - `question_sets`: a quiz created by a host.
 - `questions`: the questions inside a set.
 - `choices`: the answer options for each question.
@@ -106,3 +129,17 @@ Design change: `question_sets.host_id` and `sessions.host_id` reference `users.u
 ## Week 11 evidence
 
 Screenshots, design notes, branches and pull requests: see [docs/week11-evidence.md](docs/week11-evidence.md).
+
+## Demo accounts
+
+These accounts come from the seed data (`npm run db:seed`, or `npm run db:reset`). They exist only on a local database. The live server has no seed data.
+
+| School ID | Role | Name |
+|---|---|---|
+| 2099-0001 to 2099-0004 | PLAYER | Demo Player One to Four |
+| 2099-0005 | PLAYER | Demo Never Joined |
+| 2099-0101 | HOST | Demo Host Alpha |
+| 2099-0102 | HOST | Demo Host Beta |
+| 2099-0900 | ADMIN | Demo Admin |
+
+The password of every demo account is `Duel-Reads-731`. It is a public test password: never use it for a real account.

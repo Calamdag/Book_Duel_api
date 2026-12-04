@@ -1,9 +1,22 @@
 // A database rule was broken -> what the client should hear.
 // The key is the constraint name from YOUR migration. PostgreSQL names a
-// foreign key "<table>_<column>_fkey" when the migration does not name it.
+// foreign key "<table>_<column>_fkey" when the migration does not name it,
+// and a UNIQUE column "<table>_<column>_key".
 //
 // A constraint that is not listed here still answers 409, with the code CONFLICT.
 module.exports = {
+  // Registering with a school ID or an email that already has an account.
+  users_school_id_key: {
+    status: 409,
+    code: 'SCHOOL_ID_TAKEN',
+    message: 'An account with this school ID already exists.',
+  },
+  users_email_key: {
+    status: 409,
+    code: 'EMAIL_TAKEN',
+    message: 'An account with this email already exists.',
+  },
+
   // Two players ask for the same nickname in the same instant.
   session_players_session_nickname_unique: {
     status: 409,
