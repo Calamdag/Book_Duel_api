@@ -1,5 +1,7 @@
+const fs = require('fs/promises');
+const path = require('path');
 const questionSetRepository = require('../repositories/question-set.repository');
-const { notFound, forbidden } = require('../errors/app-error');
+const { notFound, forbidden, conflict } = require('../errors/app-error');
 
 async function findOrFail(id) {
   const questionSet = await questionSetRepository.findById(id);
@@ -34,16 +36,40 @@ function create(data, user) {
   return questionSetRepository.create({ ...data, host_id: user.user_id });
 }
 
-// Rule: only the owner (or an admin) may change a set.
-async function update(id, changes, user) {
+// Rule: only the owner (or an admin) may change a set, and a set that a game
+// used is frozen (copy it to change it). Checked in this order: 404, 403, 409.
+async function assertCanChange(id, user) {
   const questionSet = await findOrFail(id);
   if (!isOwner(questionSet, user)) {
     throw forbidden('This question set belongs to another host.');
   }
+  if (await questionSetRepository.isUsed(id)) {
+    throw conflict('QUESTION_SET_IN_USE', 'This question set was used in a game and cannot be changed.');
+  }
+  return questionSet;
+}
+
+async function update(id, changes, user) {
+  const questionSet = await assertCanChange(id, user);
   return questionSetRepository.update(questionSet, changes);
 }
 
-// Rule: only the owner (or an admin) may delete a set.
+// Rule: the cover is a picture the server already saved. The old picture is removed.
+async function setCover(id, filename, user) {
+  const questionSet = await assertCanChange(id, user);
+  const oldPath = questionSet.cover_path;
+  const updated = await questionSetRepository.update(questionSet, {
+    cover_path: `/uploads/covers/${filename}`,
+  });
+  if (oldPath) {
+    // Best effort: a missing old file must not fail the request.
+    await fs.unlink(path.join(__dirname, '..', '..', oldPath)).catch(() => {});
+  }
+  return updated;
+}
+
+// Rule: only the owner (or an admin) may delete a set. A set that a game used is
+// protected by the database (foreign key), which constraint-map.js turns into a 409.
 async function remove(id, user) {
   const questionSet = await findOrFail(id);
   if (!isOwner(questionSet, user)) {
@@ -52,4 +78,4 @@ async function remove(id, user) {
   await questionSetRepository.remove(questionSet);
 }
 
-module.exports = { list, get, create, update, remove };
+module.exports = { list, get, create, assertCanChange, update, setCover, remove };

@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { QuestionSet } = require('../models');
+const { QuestionSet, Session } = require('../models');
 const { toOffset } = require('../utils/paginate');
 
 function findAll() {
@@ -35,6 +35,12 @@ function findById(id) {
   return QuestionSet.findByPk(id); // a row, or null
 }
 
+// True when at least one game (session) was made from this set.
+async function isUsed(questionSetId) {
+  const games = await Session.count({ where: { question_set_id: questionSetId } });
+  return games > 0;
+}
+
 function create(data) {
   return QuestionSet.create(data);
 }
@@ -47,4 +53,4 @@ function remove(questionSet) {
   return questionSet.destroy();
 }
 
-module.exports = { findAll, findAllByHost, findPage, findById, create, update, remove };
+module.exports = { findAll, findAllByHost, findPage, findById, isUsed, create, update, remove };

@@ -10,6 +10,7 @@ function toJson(questionSet) {
     description: questionSet.description,
     subject: questionSet.subject,
     grade_level: questionSet.grade_level,
+    cover_url: questionSet.cover_path,
     host_id: questionSet.host_id,
     created_at: questionSet.created_at,
   };
@@ -41,10 +42,24 @@ async function update(req, res) {
   res.status(200).json(toJson(questionSet));
 }
 
+// Runs BEFORE the upload, so a stranger's picture is never written to the disk.
+async function checkCanChange(req, res, next) {
+  const { id } = matchedData(req, { locations: ['params'] });
+  await questionSetService.assertCanChange(id, req.user);
+  next();
+}
+
+// Runs AFTER the upload: req.file is the picture the server saved.
+async function uploadCover(req, res) {
+  const { id } = matchedData(req, { locations: ['params'] });
+  const questionSet = await questionSetService.setCover(id, req.file.filename, req.user);
+  res.status(200).json(toJson(questionSet));
+}
+
 async function remove(req, res) {
   const { id } = matchedData(req);
   await questionSetService.remove(id, req.user);
   res.status(204).end();
 }
 
-module.exports = { list, get, create, update, remove };
+module.exports = { list, get, create, update, checkCanChange, uploadCover, remove };
