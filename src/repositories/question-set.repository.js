@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { QuestionSet, Session } = require('../models');
+const { QuestionSet, Question, Choice, Session } = require('../models');
 const { toOffset } = require('../utils/paginate');
 
 function findAll() {
@@ -31,8 +31,17 @@ function findPage({ hostId, q, sort = 'question_set_id', order = 'asc', page, li
   });
 }
 
-function findById(id) {
-  return QuestionSet.findByPk(id); // a row, or null
+// A row, or null. With includeQuestions, the set comes with its questions and their
+// choices in ONE query (include), in order: no query per question (the N+1 problem).
+function findById(id, { includeQuestions = false } = {}) {
+  if (!includeQuestions) return QuestionSet.findByPk(id);
+  return QuestionSet.findByPk(id, {
+    include: [{ model: Question, include: [Choice] }],
+    order: [
+      [Question, 'position', 'ASC'],
+      [Question, Choice, 'position', 'ASC'],
+    ],
+  });
 }
 
 // True when at least one game (session) was made from this set.

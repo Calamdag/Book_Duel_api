@@ -3,8 +3,8 @@ const path = require('path');
 const questionSetRepository = require('../repositories/question-set.repository');
 const { notFound, forbidden, conflict } = require('../errors/app-error');
 
-async function findOrFail(id) {
-  const questionSet = await questionSetRepository.findById(id);
+async function findOrFail(id, options) {
+  const questionSet = await questionSetRepository.findById(id, options);
   if (!questionSet) {
     throw notFound('QUESTION_SET_NOT_FOUND', `No question set has the id ${id}.`);
   }
@@ -23,8 +23,9 @@ function list(user, { q, sort, order, page = 1, limit = 10 } = {}) {
 }
 
 // Rule: a set can be read only by its owner or an admin.
-async function get(id, user) {
-  const questionSet = await findOrFail(id);
+// includeQuestions loads the questions and their choices in the same query.
+async function get(id, user, { includeQuestions = false } = {}) {
+  const questionSet = await findOrFail(id, { includeQuestions });
   if (!isOwner(questionSet, user)) {
     throw forbidden('This question set belongs to another host.');
   }
@@ -68,13 +69,10 @@ async function setCover(id, filename, user) {
   return updated;
 }
 
-// Rule: only the owner (or an admin) may delete a set. A set that a game used is
-// protected by the database (foreign key), which constraint-map.js turns into a 409.
+// Rule: only the owner (or an admin) may delete a set, and not a set that a game used.
+// The database deletes the set's questions and choices with it (ON DELETE CASCADE).
 async function remove(id, user) {
-  const questionSet = await findOrFail(id);
-  if (!isOwner(questionSet, user)) {
-    throw forbidden('This question set belongs to another host.');
-  }
+  const questionSet = await assertCanChange(id, user);
   await questionSetRepository.remove(questionSet);
 }
 
