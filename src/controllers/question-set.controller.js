@@ -1,6 +1,7 @@
 const { matchedData } = require('express-validator');
 const questionSetService = require('../services/question-set.service');
 const { envelope } = require('../utils/paginate');
+const questionJson = require('./question-json');
 
 // What a client is allowed to see of a question set.
 function toJson(questionSet) {
@@ -23,10 +24,16 @@ async function list(req, res) {
   res.status(200).json(envelope(rows.map(toJson), count, { page: query.page, limit: query.limit }));
 }
 
+// GET /question-sets/:id           the set
+// GET /question-sets/:id?include=questions   the set with its questions and choices
 async function get(req, res) {
-  const { id } = matchedData(req);
-  const questionSet = await questionSetService.get(id, req.user);
-  res.status(200).json(toJson(questionSet));
+  const { id } = matchedData(req, { locations: ['params'] });
+  const { include } = matchedData(req, { locations: ['query'] });
+  const includeQuestions = include === 'questions';
+  const questionSet = await questionSetService.get(id, req.user, { includeQuestions });
+  const body = toJson(questionSet);
+  if (includeQuestions) body.questions = questionSet.Questions.map(questionJson.toJson);
+  res.status(200).json(body);
 }
 
 async function create(req, res) {
@@ -57,7 +64,7 @@ async function uploadCover(req, res) {
 }
 
 async function remove(req, res) {
-  const { id } = matchedData(req);
+  const { id } = matchedData(req, { locations: ['params'] });
   await questionSetService.remove(id, req.user);
   res.status(204).end();
 }
