@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "bfedf4da-8929-4b75-a41f-dc018ed8b233",
+    "_postman_id": "56190c7d-34a5-4407-bf9c-b91fdd635678",
     "name": "Book Duel API - Week 11",
     "description": "Module 1 (question sets), Module 2 (sessions and players) and Week 12 accounts. Run the 'Log in' folder first: every other request sends a Bearer token. Run npm run db:reset before a full run.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -2825,7 +2825,147 @@
           "response": []
         },
         {
-          "name": "QB37 Add a question to a set that a game used - 409",
+          "name": "QB37 Read the set with its questions in one request - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"the set comes with its questions and their choices\", function () {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.questions.length).to.eql(1);",
+                  "  pm.expect(body.questions[0].position).to.eql(1);",
+                  "  pm.expect(body.questions[0].choices.length).to.eql(2);",
+                  "  pm.expect(body.questions[0].correct_index).to.eql(0);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{questionsSetId}}?include=questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{questionsSetId}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "questions"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "QB38 Read the set without include has no questions - 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"no questions unless they are asked for\", function () {",
+                  "  pm.expect(pm.response.json()).to.not.have.property(\"questions\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{questionsSetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{questionsSetId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "QB39 An include value that is not allowed - 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 400\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"code is VALIDATION_FAILED\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"VALIDATION_FAILED\");",
+                  "});",
+                  "pm.test(\"the details name include\", function () {",
+                  "  const fields = pm.response.json().error.details.map(function (d) { return d.field; });",
+                  "  pm.expect(fields).to.include(\"include\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{hostToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{questionsSetId}}?include=everything",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{questionsSetId}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "everything"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "QB40 Add a question to a set that a game used - 409",
           "event": [
             {
               "listen": "test",
@@ -2875,7 +3015,7 @@
           "response": []
         },
         {
-          "name": "QB38 Delete the set together with its questions - 204",
+          "name": "QB41 Delete the set together with its questions - 204",
           "event": [
             {
               "listen": "test",
@@ -2912,7 +3052,7 @@
           "response": []
         },
         {
-          "name": "QB39 The questions of the deleted set are gone - 404",
+          "name": "QB42 The questions of the deleted set are gone - 404",
           "event": [
             {
               "listen": "test",
