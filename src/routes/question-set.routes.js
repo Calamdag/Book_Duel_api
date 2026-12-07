@@ -9,6 +9,9 @@ const router = Router();
 
 router.use(requireUser('HOST', 'ADMIN')); // every endpoint in this file is for hosts
 
+// The questions and choices inside a set: /question-sets/:id/questions
+router.use('/:id/questions', require('./question.routes'));
+
 router.get('/', rules.listRules, validate, controller.list);
 router.post('/', rules.createRules, validate, controller.create);
 router.get('/:id', rules.idParam, validate, controller.get);
