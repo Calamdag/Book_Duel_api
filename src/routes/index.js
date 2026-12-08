@@ -16,6 +16,9 @@ router.use(currentUser);
 router.use('/auth', require('./auth.routes'));
 router.use('/users', require('./user.routes'));
 router.use('/question-sets', require('./question-set.routes'));
+// The game itself: rounds of a session. These come BEFORE /sessions so that
+// /sessions/:code/rounds is matched by its own router.
+router.use('/sessions/:code/rounds', require('./round.routes'));
 router.use('/sessions', require('./session.routes'));
 
 module.exports = router;
