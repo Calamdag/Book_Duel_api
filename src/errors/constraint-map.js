@@ -24,6 +24,20 @@ module.exports = {
     message: 'Another request added a question at the same moment. Try again.',
   },
 
+  // Two requests start the same round in the same instant.
+  rounds_session_round_number_unique: {
+    status: 409,
+    code: 'ROUND_IN_PROGRESS',
+    message: 'A round was just started. Read the current round.',
+  },
+
+  // One player answers twice in the same instant.
+  answers_player_round_unique: {
+    status: 409,
+    code: 'ALREADY_ANSWERED',
+    message: 'You already answered in this round.',
+  },
+
   // Two players ask for the same nickname in the same instant.
   session_players_session_nickname_unique: {
     status: 409,
