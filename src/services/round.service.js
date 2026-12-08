@@ -1,17 +1,22 @@
 const sessionService = require('./session.service');
 const roundRepository = require('../repositories/round.repository');
+const answerRepository = require('../repositories/answer.repository');
 const questionRepository = require('../repositories/question.repository');
 const playerRepository = require('../repositories/player.repository');
-const { forbidden, conflict } = require('../errors/app-error');
+const { forbidden, notFound, conflict } = require('../errors/app-error');
 
 const MIN_PLAYERS = 2; // Game Concept: a game needs at least 2 players to start
+
+function isHostOf(session, user) {
+  return session.host_id === user.user_id || user.role === 'ADMIN';
+}
 
 // Rule: only the host of the game (or an admin) may start a round. The server picks
 // the next question and the deadline; the client sends nothing.
 async function start(code, user) {
   const session = await sessionService.findOrFail(code); // 404
 
-  if (session.host_id !== user.user_id && user.role !== 'ADMIN') {
+  if (!isHostOf(session, user)) {
     throw forbidden('This game belongs to another host.');
   }
   if (session.status === 'ended') {
@@ -40,4 +45,29 @@ async function start(code, user) {
   return { round, question };
 }
 
-module.exports = { start };
+// Rule: the host (or an admin) and the players SEATED in this game may look. A stranger
+// may not. A player gets only their own result; the host gets every player's.
+async function current(code, user) {
+  const session = await sessionService.findOrFail(code); // 404
+
+  const host = isHostOf(session, user);
+  let seat = null;
+  if (!host) {
+    seat = await playerRepository.findSeat(session.session_id, user.user_id);
+    if (!seat) throw forbidden('You have no seat in this game.');
+  }
+
+  const round = await roundRepository.findLatest(session.session_id);
+  if (!round) throw notFound('NO_ROUND_YET', 'No round has started in this game yet.');
+
+  let answers = [];
+  if (round.status === 'closed') {
+    answers = host
+      ? await answerRepository.findByRound(round.round_id)
+      : await answerRepository.findForPlayer(round.round_id, seat.session_player_id);
+  }
+
+  return { round, question: round.Question, role: host ? 'host' : 'player', seat, answers };
+}
+
+module.exports = { start, current };

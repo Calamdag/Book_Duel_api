@@ -1,8 +1,13 @@
-const { sequelize, Round } = require('../models');
+const { sequelize, Round, Question, Choice } = require('../models');
 
-// The most recent round of a game, or null when none was started yet.
+// The most recent round of a game, with its question and the choices (in order),
+// or null when no round was started yet.
 function findLatest(sessionId) {
-  return Round.findOne({ where: { session_id: sessionId }, order: [['round_no', 'DESC']] });
+  return Round.findOne({
+    where: { session_id: sessionId },
+    include: [{ model: Question, include: [Choice] }],
+    order: [['round_no', 'DESC'], [Question, Choice, 'position', 'ASC']],
+  });
 }
 
 // A round and the move of the game from "waiting" to "playing" are saved together or not at all.
