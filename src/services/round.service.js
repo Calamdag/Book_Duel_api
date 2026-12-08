@@ -58,7 +58,7 @@ async function current(code, user) {
   }
 
   const round = await roundRepository.findLatest(session.session_id);
-  if (!round) throw notFound('NO_ROUND_YET', 'No round has started in this game yet.');
+  if (!round) throw notFound('ROUND_NOT_FOUND', 'No round has started in this game yet.');
 
   let answers = [];
   if (round.status === 'closed') {
