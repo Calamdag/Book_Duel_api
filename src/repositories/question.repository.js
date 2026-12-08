@@ -22,6 +22,16 @@ function findInSet(questionSetId, questionId) {
   });
 }
 
+// The question at one place of the set (1, 2, 3...), or null: this is how a game
+// finds "the next question".
+function findByPosition(questionSetId, position) {
+  return Question.findOne({
+    where: { question_set_id: questionSetId, position },
+    include: [withChoices],
+    order: [choiceOrder],
+  });
+}
+
 function countInSet(questionSetId) {
   return Question.count({ where: { question_set_id: questionSetId } });
 }
@@ -81,4 +91,12 @@ function removeAndCloseGap(question) {
   });
 }
 
-module.exports = { findAllInSet, findInSet, countInSet, createWithChoices, update, removeAndCloseGap };
+module.exports = {
+  findAllInSet,
+  findInSet,
+  findByPosition,
+  countInSet,
+  createWithChoices,
+  update,
+  removeAndCloseGap,
+};
