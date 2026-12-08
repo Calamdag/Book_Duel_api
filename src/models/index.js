@@ -18,6 +18,8 @@ const Question = require('./question')(sequelize, DataTypes);
 const Choice = require('./choice')(sequelize, DataTypes);
 const Session = require('./session')(sequelize, DataTypes);
 const SessionPlayer = require('./session-player')(sequelize, DataTypes);
+const Round = require('./round')(sequelize, DataTypes);
+const Answer = require('./answer')(sequelize, DataTypes);
 
 // Associations = the relationship lines of the ERD, read in both directions.
 User.hasMany(QuestionSet, { foreignKey: 'host_id' });
@@ -33,6 +35,18 @@ SessionPlayer.belongsTo(Session, { foreignKey: 'session_id' });
 User.hasMany(SessionPlayer, { foreignKey: 'user_id' });
 SessionPlayer.belongsTo(User, { foreignKey: 'user_id' });
 
+// A session is played in rounds; a round asks one question and collects answers.
+Session.hasMany(Round, { foreignKey: 'session_id' });
+Round.belongsTo(Session, { foreignKey: 'session_id' });
+Question.hasMany(Round, { foreignKey: 'question_id' });
+Round.belongsTo(Question, { foreignKey: 'question_id' });
+Round.hasMany(Answer, { foreignKey: 'round_id' });
+Answer.belongsTo(Round, { foreignKey: 'round_id' });
+SessionPlayer.hasMany(Answer, { foreignKey: 'session_player_id' });
+Answer.belongsTo(SessionPlayer, { foreignKey: 'session_player_id' });
+Choice.hasMany(Answer, { foreignKey: 'choice_id' });
+Answer.belongsTo(Choice, { foreignKey: 'choice_id' });
+
 module.exports = {
   sequelize,
   Sequelize,
@@ -43,4 +57,6 @@ module.exports = {
   Choice,
   Session,
   SessionPlayer,
+  Round,
+  Answer,
 };
