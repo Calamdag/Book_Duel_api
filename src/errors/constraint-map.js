@@ -17,6 +17,13 @@ module.exports = {
     message: 'An account with this email already exists.',
   },
 
+  // Two requests add a question to the same set in the same instant.
+  questions_question_set_position_unique: {
+    status: 409,
+    code: 'POSITION_TAKEN',
+    message: 'Another request added a question at the same moment. Try again.',
+  },
+
   // Two players ask for the same nickname in the same instant.
   session_players_session_nickname_unique: {
     status: 409,
@@ -31,15 +38,10 @@ module.exports = {
     message: 'This account already has a seat in this game.',
   },
 
-  // A question set that a game used, or that still has questions, cannot be deleted.
+  // A question set that a game used cannot be deleted.
   sessions_question_set_id_fkey: {
     status: 409,
     code: 'QUESTION_SET_IN_USE',
     message: 'This question set was used in a game and cannot be deleted.',
-  },
-  questions_question_set_id_fkey: {
-    status: 409,
-    code: 'QUESTION_SET_IN_USE',
-    message: 'This question set still has questions and cannot be deleted.',
   },
 };

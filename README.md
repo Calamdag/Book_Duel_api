@@ -73,10 +73,16 @@ Base URL: `http://localhost:3001/api/v1`
 | GET | /users | ADMIN | List every account (never with a password or hash) | 200 (401, 403) |
 | PATCH | /users/{id}/role | ADMIN | Change an account's role to PLAYER, HOST or ADMIN | 200 (400 invalid role, 404 USER_NOT_FOUND, 409 CANNOT_CHANGE_OWN_ROLE) |
 | POST | /question-sets | HOST or ADMIN | Create a question set | 201 (400 invalid body) |
-| GET | /question-sets | HOST or ADMIN | List the host's own sets (an admin sees all) | 200 |
-| GET | /question-sets/{id} | The owner or ADMIN | Read one set | 200 (404 not found, 403 not yours) |
-| PATCH | /question-sets/{id} | The owner or ADMIN | Change title, description, subject or grade_level | 200 (400 empty or invalid body) |
-| DELETE | /question-sets/{id} | The owner or ADMIN | Delete a set | 204 (409 if a game used it) |
+| GET | /question-sets | HOST or ADMIN | List the host's own sets (an admin sees all). Query: `page`, `limit` (1 to 50), `q` (searches the title), `sort` (title, subject, grade_level or created_at) and `order` (asc or desc). Answers `{ data, meta }` | 200 (400 bad query value) |
+| GET | /question-sets/{id} | The owner or ADMIN | Read one set. `?include=questions` adds its questions and their choices to the same answer | 200 (404 not found, 403 not yours, 400 bad include) |
+| PATCH | /question-sets/{id} | The owner or ADMIN | Change title, description, subject or grade_level | 200 (400 empty or invalid body, 409 QUESTION_SET_IN_USE) |
+| PUT | /question-sets/{id}/cover | The owner or ADMIN | Upload a cover picture: form field `cover`, PNG or JPEG, at most 1 MB. The picture is served under `/uploads/covers/` | 200 (400 INVALID_FILE_TYPE or COVER_REQUIRED, 413 FILE_TOO_LARGE, 409 QUESTION_SET_IN_USE) |
+| DELETE | /question-sets/{id} | The owner or ADMIN | Delete a set together with its questions | 204 (409 QUESTION_SET_IN_USE if a game used it) |
+| GET | /question-sets/{id}/questions | The owner or ADMIN | List the set's questions in order, with the correct answer | 200 (404, 403) |
+| POST | /question-sets/{id}/questions | The owner or ADMIN | Add a question: `text`, `type` (multiple_choice or true_false), optional `time_limit_sec` (5 to 60), `choices` (a list of 2 to 4 texts, exactly 2 for true_false) and `correct_index` (counting from 0). The server numbers the question and its choices | 201 (400 invalid body or INVALID_CHOICES, 409 QUESTION_SET_IN_USE or QUESTION_LIMIT_REACHED) |
+| GET | /question-sets/{id}/questions/{questionId} | The owner or ADMIN | Read one question | 200 (404 QUESTION_NOT_FOUND) |
+| PATCH | /question-sets/{id}/questions/{questionId} | The owner or ADMIN | Change `text` or `time_limit_sec` (the type and the choices cannot change) | 200 (400, 404, 409 QUESTION_SET_IN_USE) |
+| DELETE | /question-sets/{id}/questions/{questionId} | The owner or ADMIN | Delete a question; the later questions move up one place | 204 (404, 409 QUESTION_SET_IN_USE) |
 | POST | /sessions | HOST or ADMIN | Start a game from a question set. The server makes the six-digit join code | 201 (404 set not found, 403 not yours) |
 | GET | /sessions/{code} | Anyone | Read a game by its code (the host is not shown) | 200 (404 no such code, 400 bad code) |
 | PATCH | /sessions/{code} | The game's host or ADMIN | Change the status to `playing` or `ended` | 200 (409 INVALID_STATUS_CHANGE) |
@@ -95,7 +101,7 @@ A password has at least 8 characters, at most 72 bytes, a letter and a number. O
 
 ## Postman
 
-The collection is in `postman/book-duel-week11.postman_collection.json` (Collection v2.1, 52 requests). Run `npm run db:reset` first, then run the folder "Log in (run this folder first)": it saves one token per demo account in collection variables. The other folders are "Accounts", "Module 1 - Question sets" and "Module 2 - Sessions and players".
+The collection is in `postman/book-duel-week11.postman_collection.json` (Collection v2.1, 94 requests). Run `npm run db:reset` first, then run the folder "Log in (run this folder first)": it saves one token per demo account in collection variables. The other folders are "Accounts", "Question bank", "Module 1 - Question sets" and "Module 2 - Sessions and players". The upload requests read their pictures from `postman/fixtures/`, so run the collection with the repository folder as the working directory.
 
 ## What "completed" means in my game
 
@@ -105,9 +111,9 @@ A player has completed the game when they submitted an answer for every non-void
 
 - `hosts`: the original host accounts table. It is kept but no longer referenced (see the design change below).
 - `users`: accounts identified by school ID, with full name, email, role (HOST, ADMIN or PLAYER) and a bcrypt password hash.
-- `question_sets`: a quiz created by a host.
-- `questions`: the questions inside a set.
-- `choices`: the answer options for each question.
+- `question_sets`: a quiz created by a host, with an optional cover picture.
+- `questions`: the questions inside a set, numbered 1, 2, 3 by the server.
+- `choices`: the answer options for each question, numbered 0 to 3.
 - `sessions`: one played game, with its join code and status (`waiting`, `playing` or `ended`).
 - `session_players`: one seat per user per session, with nickname and score.
 - `rounds`: one question being played in a session.

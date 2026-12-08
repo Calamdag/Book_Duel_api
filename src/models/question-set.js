@@ -8,6 +8,7 @@ module.exports = (sequelize, DataTypes) =>
       description: { type: DataTypes.STRING(255) },
       subject: { type: DataTypes.STRING(60) },
       grade_level: { type: DataTypes.STRING(30) },
+      cover_path: { type: DataTypes.STRING(255) },
     },
     { tableName: 'question_sets', timestamps: true, createdAt: 'created_at', updatedAt: false }
   );

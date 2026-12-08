@@ -1,4 +1,5 @@
-const { body, param } = require('express-validator');
+const { body, param, query } = require('express-validator');
+const { pageRules, sortRules } = require('./list.validator');
 
 const idParam = param('id')
   .isInt({ min: 1 }).withMessage('id must be a positive whole number')
@@ -52,4 +53,26 @@ const updateRules = [
   }),
 ];
 
-module.exports = { idParam, createRules, updateRules };
+// GET /question-sets/:id?include=questions
+const getRules = [
+  idParam,
+  query('include')
+    .optional()
+    .isIn(['questions']).withMessage('include may only be: questions'),
+];
+
+// GET /question-sets?page=2&limit=10&q=word&sort=title&order=desc
+// sort may only name one of these columns, so nobody can sort by anything else.
+const SORT_COLUMNS = ['title', 'subject', 'grade_level', 'created_at'];
+const listRules = [
+  ...pageRules,
+  ...sortRules(SORT_COLUMNS),
+  query('q')
+    .optional()
+    .isString().withMessage('q must be text')
+    .bail()
+    .trim()
+    .isLength({ max: 80 }).withMessage('q must be at most 80 characters long'),
+];
+
+module.exports = { idParam, createRules, updateRules, getRules, listRules };
