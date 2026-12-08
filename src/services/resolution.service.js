@@ -1,4 +1,5 @@
 const resolutionRepository = require('../repositories/resolution.repository');
+const roundRepository = require('../repositories/round.repository');
 
 const POINTS_PER_CORRECT = 100;   // BR-05
 const NORMAL_DAMAGE = 1;          // BR-01: a wrong or missing answer costs 1 HP
@@ -70,4 +71,16 @@ function resolveRound(roundId) {
   return resolutionRepository.resolveOnce(roundId, decide);
 }
 
-module.exports = { decide, resolveRound };
+// The server has no timer. If the latest round is still open but its deadline has
+// passed, whoever touches the game next closes it first. Answers the latest round
+// (fresh, so it shows the closed state), or null when no round was started.
+async function closeIfDue(sessionId) {
+  const latest = await roundRepository.findLatest(sessionId);
+  if (latest && latest.status === 'open' && new Date() >= new Date(latest.deadline_at)) {
+    await resolveRound(latest.round_id);
+    return roundRepository.findLatest(sessionId);
+  }
+  return latest;
+}
+
+module.exports = { decide, resolveRound, closeIfDue };

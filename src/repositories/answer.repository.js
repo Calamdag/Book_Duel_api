@@ -14,4 +14,17 @@ function findForPlayer(roundId, sessionPlayerId) {
   return Answer.findAll({ where: { round_id: roundId, session_player_id: sessionPlayerId } });
 }
 
-module.exports = { findByRound, findForPlayer };
+// One seat's answer in one round, or null. This one query is the "already answered" rule.
+function findOne(roundId, sessionPlayerId) {
+  return Answer.findOne({ where: { round_id: roundId, session_player_id: sessionPlayerId } });
+}
+
+function countByRound(roundId) {
+  return Answer.count({ where: { round_id: roundId } });
+}
+
+function create(data) {
+  return Answer.create(data);
+}
+
+module.exports = { findByRound, findForPlayer, findOne, countByRound, create };

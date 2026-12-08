@@ -1,4 +1,5 @@
 const sessionService = require('./session.service');
+const resolutionService = require('./resolution.service');
 const roundRepository = require('../repositories/round.repository');
 const answerRepository = require('../repositories/answer.repository');
 const questionRepository = require('../repositories/question.repository');
@@ -14,16 +15,19 @@ function isHostOf(session, user) {
 // Rule: only the host of the game (or an admin) may start a round. The server picks
 // the next question and the deadline; the client sends nothing.
 async function start(code, user) {
-  const session = await sessionService.findOrFail(code); // 404
+  let session = await sessionService.findOrFail(code); // 404
 
   if (!isHostOf(session, user)) {
-    throw forbidden('This game belongs to another host.');
+    throw forbidden('This game belongs to another host.', 'NOT_YOUR_SESSION');
   }
+
+  // A round whose deadline passed is closed first (it may even end the game).
+  const latest = await resolutionService.closeIfDue(session.session_id);
+  session = await sessionService.findOrFail(code);
+
   if (session.status === 'ended') {
     throw conflict('SESSION_ENDED', 'This game has ended.');
   }
-
-  const latest = await roundRepository.findLatest(session.session_id);
   if (latest && latest.status === 'open') {
     throw conflict('ROUND_IN_PROGRESS', 'A round is still open. Wait for it to close.');
   }
@@ -54,10 +58,11 @@ async function current(code, user) {
   let seat = null;
   if (!host) {
     seat = await playerRepository.findSeat(session.session_id, user.user_id);
-    if (!seat) throw forbidden('You have no seat in this game.');
+    if (!seat) throw forbidden('You have no seat in this game.', 'NOT_YOUR_SESSION');
   }
 
-  const round = await roundRepository.findLatest(session.session_id);
+  // A round whose deadline passed is closed now, so its result can be read.
+  const round = await resolutionService.closeIfDue(session.session_id);
   if (!round) throw notFound('ROUND_NOT_FOUND', 'No round has started in this game yet.');
 
   let answers = [];
@@ -66,6 +71,9 @@ async function current(code, user) {
       ? await answerRepository.findByRound(round.round_id)
       : await answerRepository.findForPlayer(round.round_id, seat.session_player_id);
   }
+
+  // The seat is read again: closing the round may just have changed its HP and score.
+  if (seat) seat = await playerRepository.findSeat(session.session_id, user.user_id);
 
   return { round, question: round.Question, role: host ? 'host' : 'player', seat, answers };
 }
