@@ -8,5 +8,6 @@ const requireUser = require('../middlewares/require-user');
 const router = Router({ mergeParams: true });
 
 router.post('/', requireUser('HOST', 'ADMIN'), codeParam, validate, controller.start);
+router.get('/current', requireUser(), codeParam, validate, controller.current);
 
 module.exports = router;
