@@ -21,6 +21,15 @@ Note before M1: I found that one commit on main had been made with the GitHub we
 
 ## M2 · The question bank
 
+- Dates worked: Dec 5 to Dec 8, 2026 · Time spent: 24 hours
+- Goal: turn question sets into a real question bank: a paged, searchable list, a cover picture, and the questions and choices inside a set.
+- What I built: a paged list (GET /question-sets with page, limit, q, sort and order); PUT /question-sets/:id/cover; the Question and Choice models; question.repository, question.service, question.validator, question.controller and question.routes for GET, POST, PATCH and DELETE under /question-sets/:id/questions; GET /question-sets/:id?include=questions; migrations for cover_path and for ON DELETE CASCADE; a Postman folder "Question bank" with 42 requests (the whole collection is now 94 requests).
+- Evidence: pull request https://github.com/Calamdag/Book_Duel_api/pull/7 · commits 3b27d07 (serve the uploads folder), 7586860 (Question and Choice models), b9b93fb (cover upload cases in the collection). The check on my computer passes lines A to I (94 requests, 183 tests, 0 failed).
+- Problem I hit: my data dictionary says that deleting a set deletes its questions, but my first migrations never added ON DELETE CASCADE, so deleting a set that had questions would have failed with a 409. A second problem: my Postman request that downloads the saved cover picture failed in newman with "request url is empty", because I had given it only a raw URL made from a variable, and newman builds the URL from its host and path parts.
+- How I solved it: I wrote a migration that drops and re-adds the two foreign keys with ON DELETE CASCADE, and I tested the delete from the service before writing the endpoints. For the download request I added a host part to the URL, as my other requests have, and the run passed.
+- Decision I made and why: for the cover upload I check "is this your set, and has a game used it" BEFORE the file is saved, with a small middleware in front of the upload. Otherwise a stranger's rejected upload would still leave a picture file on the disk. The cost is one extra database lookup per upload. I also send the right answer as one correct_index next to a list of choice texts, so a question can never have two correct choices; the cost is that a question's type and choices cannot be edited, only deleted and added again.
+- Changes to my design set: question_sets has a new column cover_path; the foreign keys of questions and choices now cascade; the endpoint table gained the nested question routes and the cover endpoint, and the questions use the module's nested routes because the Hub Contract Rule 3 handout was not available to me or to two classmates I asked. I will follow its shape if it turns up.
+- What I would explain to a classmate: the N+1 problem. If I load a set and then ask for each question's choices one at a time, one set with 50 questions costs 51 queries. With include, Sequelize joins the set, its questions and their choices and sends ONE query, so it stays fast however many questions there are.
 ## M3 · Gameplay
 
 ## M4 · Automated tests and server preparation
