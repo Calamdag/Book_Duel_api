@@ -32,7 +32,7 @@ services:
         sync: false
 
 databases:
-  - name: CHANGE-ME-yourgame-yourname-db
+  - name: book-duel-dave-calamdag-db
     plan: free
     region: singapore
     databaseName: book_duel
