@@ -1,3 +1,15 @@
+# Render Blueprint: one free web service and one free PostgreSQL database.
+# In the Render dashboard: New > Blueprint > this repository. Render reads this file.
+# Change the two "name" values: they become part of your public address.
+services:
+  - type: web
+    name: book-duel-dave-calamdag
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci
+    startCommand: npm run start:render
+    healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_ENV
         value: production
@@ -18,3 +30,10 @@
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
+
+databases:
+  - name: book-duel-dave-calamdag-db
+    plan: free
+    region: singapore
+    databaseName: book_duel
+    ipAllowList: []          # only services inside Render may connect
