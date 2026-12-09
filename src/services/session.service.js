@@ -34,7 +34,7 @@ async function create(questionSetId, user) {
     throw notFound('QUESTION_SET_NOT_FOUND', `No question set has the id ${questionSetId}.`);
   }
   const mayUse = questionSet.host_id === user.user_id || user.role === 'ADMIN';
-  if (!mayUse) throw forbidden('This question set belongs to another host.');
+  if (!mayUse) throw forbidden('This question set belongs to another host.', 'NOT_YOUR_QUESTION_SET');
 
   // A random code can already be in use. The UNIQUE rule on join_code tells us, and we try again.
   for (let attempt = 1; attempt <= 5; attempt += 1) {
@@ -56,7 +56,7 @@ async function create(questionSetId, user) {
 async function changeStatus(code, status, user) {
   const session = await findOrFail(code);
   if (session.host_id !== user.user_id && user.role !== 'ADMIN') {
-    throw forbidden('This game belongs to another host.');
+    throw forbidden('This game belongs to another host.', 'NOT_YOUR_SESSION');
   }
   if (!NEXT_STATUS[session.status].includes(status)) {
     throw conflict('INVALID_STATUS_CHANGE', `A ${session.status} game cannot become ${status}.`);
