@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "5e040358-cf02-45ec-b7f9-d6b656eb2c29",
+    "_postman_id": "481128f2-4dae-422e-b254-88576d5fe136",
     "name": "Book Duel API - Week 11",
     "description": "Module 1 (question sets), Module 2 (sessions and players) and Week 12 accounts. Run the 'Log in' folder first: every other request sends a Bearer token. Run npm run db:reset before a full run.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -1935,6 +1935,9 @@
                 "exec": [
                   "pm.test(\"status is 403\", function () {",
                   "  pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"code is NOT_YOUR_QUESTION_SET\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"NOT_YOUR_QUESTION_SET\");",
                   "});"
                 ]
               }
@@ -2520,6 +2523,9 @@
                 "exec": [
                   "pm.test(\"status is 403\", function () {",
                   "  pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"code is NOT_YOUR_QUESTION_SET\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"NOT_YOUR_QUESTION_SET\");",
                   "});"
                 ]
               }
@@ -3534,8 +3540,8 @@
                   "pm.test(\"status is 403\", function () {",
                   "  pm.response.to.have.status(403);",
                   "});",
-                  "pm.test(\"code is FORBIDDEN\", function () {",
-                  "  pm.expect(pm.response.json().error.code).to.eql(\"FORBIDDEN\");",
+                  "pm.test(\"code is NOT_YOUR_QUESTION_SET\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"NOT_YOUR_QUESTION_SET\");",
                   "});"
                 ]
               }
@@ -5506,6 +5512,144 @@
               "path": [
                 "results"
               ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PG25 Another host cannot start a round in this game - 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"code is NOT_YOUR_SESSION\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"NOT_YOUR_SESSION\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{otherHostToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameCode}}/rounds",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameCode}}",
+                "rounds"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PG26 Another host cannot end this game - 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"code is NOT_YOUR_SESSION\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"NOT_YOUR_SESSION\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{otherHostToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions/{{gameCode}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions",
+                "{{gameCode}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"status\": \"ended\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PG27 Another host cannot start a game from this set - 403",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"status is 403\", function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});",
+                  "pm.test(\"code is NOT_YOUR_QUESTION_SET\", function () {",
+                  "  pm.expect(pm.response.json().error.code).to.eql(\"NOT_YOUR_QUESTION_SET\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{otherHostToken}}",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/sessions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "sessions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"question_set_id\": \"{{gameSetId}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
           "response": []
