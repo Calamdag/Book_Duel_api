@@ -16,6 +16,11 @@ router.use(currentUser);
 router.use('/auth', require('./auth.routes'));
 router.use('/users', require('./user.routes'));
 router.use('/question-sets', require('./question-set.routes'));
+// The game itself. These come BEFORE /sessions so that each /sessions/:code/<thing>
+// is matched by its own router.
+router.use('/sessions/:code/rounds', require('./round.routes'));
+router.use('/sessions/:code/answers', require('./answer.routes'));
+router.use('/sessions/:code/leaderboard', require('./leaderboard.routes'));
 router.use('/sessions', require('./session.routes'));
 
 module.exports = router;

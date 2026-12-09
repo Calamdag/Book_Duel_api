@@ -27,7 +27,7 @@ function list(user, { q, sort, order, page = 1, limit = 10 } = {}) {
 async function get(id, user, { includeQuestions = false } = {}) {
   const questionSet = await findOrFail(id, { includeQuestions });
   if (!isOwner(questionSet, user)) {
-    throw forbidden('This question set belongs to another host.');
+    throw forbidden('This question set belongs to another host.', 'NOT_YOUR_QUESTION_SET');
   }
   return questionSet;
 }
@@ -42,7 +42,7 @@ function create(data, user) {
 async function assertCanChange(id, user) {
   const questionSet = await findOrFail(id);
   if (!isOwner(questionSet, user)) {
-    throw forbidden('This question set belongs to another host.');
+    throw forbidden('This question set belongs to another host.', 'NOT_YOUR_QUESTION_SET');
   }
   if (await questionSetRepository.isUsed(id)) {
     throw conflict('QUESTION_SET_IN_USE', 'This question set was used in a game and cannot be changed.');

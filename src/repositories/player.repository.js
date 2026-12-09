@@ -9,6 +9,11 @@ function countBySession(sessionId) {
   return SessionPlayer.count({ where: { session_id: sessionId } });
 }
 
+// Players that can still answer: not eliminated.
+function countAlive(sessionId) {
+  return SessionPlayer.count({ where: { session_id: sessionId, is_eliminated: false } });
+}
+
 function create(data) {
   return SessionPlayer.create(data);
 }
@@ -20,4 +25,4 @@ function listBySession(sessionId) {
   });
 }
 
-module.exports = { findSeat, countBySession, create, listBySession };
+module.exports = { findSeat, countBySession, countAlive, create, listBySession };
