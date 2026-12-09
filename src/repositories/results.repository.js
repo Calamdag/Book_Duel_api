@@ -1,5 +1,6 @@
 // Hub Contract rule 7: one row per player per FINISHED game.
-// "completed" = the player answered every non-voided round of the session.
+// "completed" = the player SUBMITTED an answer in every non-voided round of the session.
+// A missing answer is stored as a row with no choice (choice_id is null): it does not count.
 const { QueryTypes } = require('sequelize');
 const { sequelize } = require('../models');
 
@@ -16,6 +17,7 @@ async function findFinishedGamePlayers(since) {
                 FROM answers a
                 JOIN rounds r ON r.round_id = a.round_id
                WHERE a.session_player_id = p.session_player_id
+                 AND a.choice_id IS NOT NULL
                  AND r.is_voided = false)
              =
              (SELECT COUNT(*)
