@@ -1,16 +1,15 @@
 // Loads .env once and fails fast when a required key is missing.
+// When DATABASE_URL is set (Render), the five DB_ keys are not required:
+// the API connects to the URL instead, with SSL when DB_SSL=true.
 require('dotenv').config({ quiet: true });
 
-const REQUIRED = [
-  'DB_HOST',
-  'DB_PORT',
-  'DB_NAME',
-  'DB_USER',
-  'DB_PASSWORD',
-  'HUB_API_KEY',
-  'JWT_SECRET',
-  'CORS_ORIGINS',
-];
+const nodeEnv = process.env.NODE_ENV || 'development';
+const useUrl = !!process.env.DATABASE_URL;
+
+const baseRequired = ['HUB_API_KEY', 'JWT_SECRET', 'CORS_ORIGINS'];
+const dbRequired = ['DB_HOST', 'DB_PORT', 'DB_NAME', 'DB_USER', 'DB_PASSWORD'];
+const REQUIRED = useUrl ? baseRequired : [...baseRequired, ...dbRequired];
+
 const missing = REQUIRED.filter((key) => !process.env[key]);
 
 if (missing.length > 0) {
@@ -21,13 +20,15 @@ if (missing.length > 0) {
 }
 
 module.exports = {
-  nodeEnv: process.env.NODE_ENV || 'development',
+  nodeEnv,
   port: Number(process.env.PORT) || 3001,
   hubApiKey: process.env.HUB_API_KEY,
+  databaseUrl: process.env.DATABASE_URL,
+  dbSsl: process.env.DB_SSL === 'true',
   db: {
     host: process.env.DB_HOST,
     port: Number(process.env.DB_PORT),
-    name: process.env.DB_NAME,
+    name: nodeEnv === 'test' ? `${process.env.DB_NAME}_test` : process.env.DB_NAME,
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
   },
