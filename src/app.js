@@ -2,6 +2,8 @@
 const path = require('path');
 const express = require('express');
 const morgan = require('morgan');
+const helmet = require('helmet');
+const cors = require('cors');
 const env = require('./config/env');
 const routes = require('./routes');
 const notFound = require('./middlewares/not-found');
@@ -15,6 +17,20 @@ app.use(express.json());                              // 2. turn the JSON body i
 
 // Uploaded pictures (set covers) are public files, served as they are.
 app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+
+// Trust the Render proxy so the real client IP is seen.
+app.set('trust proxy', 1);
+
+// Helmet sets safe defaults; allow cross-origin images/covers.
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+
+// CORS: only origins listed in CORS_ORIGINS may call the API.
+// Requests with no origin (e.g. curl, Postman, same-origin) are allowed.
+app.use(
+  cors({
+    origin: (origin, done) => done(null, !origin || env.corsOrigins.includes(origin)),
+  })
+);
 
 // Hub Contract: every endpoint lives under /api/v1
 app.use('/api/v1', routes);                           // 3. the routes
