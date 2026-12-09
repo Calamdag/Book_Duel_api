@@ -144,6 +144,8 @@ Design change: `question_sets.host_id` and `sessions.host_id` reference `users.u
 | npm run db:check | Counts the rows in every table |
 | npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
 | npm run check | Runs the same automatic check that GitHub runs after every push |
+| npm test | Runs the Jest unit and HTTP tests (against the test database) |
+| npm run test:coverage | Runs the tests with a line-coverage report |
 
 ## Week 11 evidence
 
