@@ -88,8 +88,21 @@ Base URL: `http://localhost:3001/api/v1`
 | PATCH | /sessions/{code} | The game's host or ADMIN | Change the status to `playing` or `ended` | 200 (409 INVALID_STATUS_CHANGE) |
 | POST | /sessions/{code}/players | Any signed-in account | Join a game, or rejoin it and get the same seat back | 201 new seat, 200 rejoin (409 started, ended, full or nickname taken) |
 | GET | /sessions/{code}/players | Anyone | Nicknames, HP and score of the players in a game | 200 |
+| POST | /sessions/{code}/rounds | The game's host or ADMIN | Start the next round: the server takes the next question and sets the deadline from its time limit. The first round needs 2 players and moves the game to `playing` | 201 (403 NOT_YOUR_SESSION, 404, 409 NOT_ENOUGH_PLAYERS, ROUND_IN_PROGRESS, NO_QUESTIONS_LEFT or SESSION_ENDED) |
+| GET | /sessions/{code}/rounds/current | The host, ADMIN or a seated player | The open question (never the correct answer) with `seconds_left`, or the result of the last closed round. A player sees only their own result, the host sees every player's | 200 (403 NOT_YOUR_SESSION, 404 ROUND_NOT_FOUND) |
+| POST | /sessions/{code}/answers | A seated player | Answer the open round with `question_id` and `choice_index` (0 to 3). The server never says whether it was right | 201 (400 VALIDATION_FAILED, 403 NOT_YOUR_SESSION or PLAYER_ELIMINATED, 409 NO_OPEN_ROUND, ROUND_CLOSED, ALREADY_ANSWERED or SESSION_ENDED) |
+| GET | /sessions/{code}/leaderboard | Anyone | Players ranked by HP, then by score. Players with the same HP and score share a rank (1, 2, 2, 4). `?limit=` from 1 to 30. Nicknames only | 200 (404 SESSION_NOT_FOUND) |
 
 Game statuses: `waiting`, then `playing`, then `ended`. A game never goes backward. A game holds at most 30 players, and one account has one seat per game.
+
+## How a round works
+
+1. The host starts a round. The server picks the next question and sets the deadline from the question's time limit. The game needs at least 2 players for its first round.
+2. Each living player answers once with `question_id` and `choice_index`. The server never says whether an answer was right.
+3. The round closes when every living player has answered, or when the deadline passes. The server has no timer: a late round is closed by the next request that touches the game.
+4. A correct answer earns 100 points. A wrong or missing answer costs 1 HP. When 2 or more players are wrong, one random wrong player loses 2 HP instead. When everybody is wrong, the round is voided and nobody loses HP.
+5. A player at 0 HP is eliminated. The game ends when one player is left (`last_player_standing`), when the questions run out (`questions_ran_out`: the highest HP wins, score breaks ties, a remaining tie is a shared win), or when the host ends it (`host_ended`).
+6. A round is closed all or nothing, in one database transaction, and only once: the last answer and the deadline arriving together never apply the damage twice.
 
 ## Logging in
 
@@ -101,7 +114,7 @@ A password has at least 8 characters, at most 72 bytes, a letter and a number. O
 
 ## Postman
 
-The collection is in `postman/book-duel-week11.postman_collection.json` (Collection v2.1, 94 requests). Run `npm run db:reset` first, then run the folder "Log in (run this folder first)": it saves one token per demo account in collection variables. The other folders are "Accounts", "Question bank", "Module 1 - Question sets" and "Module 2 - Sessions and players". The upload requests read their pictures from `postman/fixtures/`, so run the collection with the repository folder as the working directory.
+The collection is in `postman/book-duel-week11.postman_collection.json` (Collection v2.1, 121 requests). Run `npm run db:reset` first, then run the folder "Log in (run this folder first)": it saves one token per demo account in collection variables. The other folders are "Accounts", "Question bank", "Module 1 - Question sets", "Module 2 - Sessions and players" and "Play a whole game". The upload requests read their pictures from `postman/fixtures/`, so run the collection with the repository folder as the working directory.
 
 ## What "completed" means in my game
 
