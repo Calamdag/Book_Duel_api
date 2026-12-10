@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500" viewBox="0 0 700 500">
+  <rect x="20" y="20" width="660" height="460" fill="#f8f9fa" stroke="#333" stroke-width="2"/>
+  <text x="350" y="45" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold">Book Duel API — Use Case Diagram</text>
+  <!-- Player actor -->
+  <ellipse cx="80" cy="160" rx="40" ry="30" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="80" y="165" text-anchor="middle" font-family="Arial" font-size="14">Player</text>
+  <!-- Host actor -->
+  <ellipse cx="620" cy="160" rx="40" ry="30" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="620" y="165" text-anchor="middle" font-family="Arial" font-size="14">Host</text>
+  <!-- Admin actor -->
+  <ellipse cx="350" cy="410" rx="50" ry="30" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="350" y="415" text-anchor="middle" font-family="Arial" font-size="14">Admin</text>
+  <!-- Use cases -->
+  <rect x="180" y="100" width="150" height="60" fill="#fff" stroke="#333" stroke-width="2" rx="8"/>
+  <text x="255" y="125" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">Register / Login</text>
+  <text x="255" y="145" text-anchor="middle" font-family="Arial" font-size="12">GET /auth/me</text>
+  <rect x="180" y="200" width="150" height="60" fill="#fff" stroke="#333" stroke-width="2" rx="8"/>
+  <text x="255" y="225" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">Join a game</text>
+  <text x="255" y="245" text-anchor="middle" font-family="Arial" font-size="12">POST /sessions/:code/players</text>
+  <rect x="180" y="300" width="150" height="60" fill="#fff" stroke="#333" stroke-width="2" rx="8"/>
+  <text x="255" y="325" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">Answer a round</text>
+  <text x="255" y="345" text-anchor="middle" font-family="Arial" font-size="12">POST /sessions/:code/answers</text>
+  <rect x="450" y="100" width="150" height="60" fill="#fff" stroke="#333" stroke-width="2" rx="8"/>
+  <text x="525" y="125" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">Create question set</text>
+  <text x="525" y="145" text-anchor="middle" font-family="Arial" font-size="12">POST /question-sets</text>
+  <rect x="450" y="200" width="150" height="60" fill="#fff" stroke="#333" stroke-width="2" rx="8"/>
+  <text x="525" y="225" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">Start a session</text>
+  <text x="525" y="245" text-anchor="middle" font-family="Arial" font-size="12">POST /sessions</text>
+  <rect x="450" y="300" width="150" height="60" fill="#fff" stroke="#333" stroke-width="2" rx="8"/>
+  <text x="525" y="325" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">Start / close rounds</text>
+  <text x="525" y="345" text-anchor="middle" font-family="Arial" font-size="12">POST /sessions/:code/rounds</text>
+  <rect x="270" y="380" width="160" height="50" fill="#fff" stroke="#333" stroke-width="2" rx="8"/>
+  <text x="350" y="402" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">Manage accounts / roles</text>
+  <text x="350" y="418" text-anchor="middle" font-family="Arial" font-size="12">GET/PATCH /users/:id/role</text>
+  <!-- Relationship lines -->
+  <line x1="120" y1="160" x2="180" y2="130" stroke="#333" stroke-width="2"/>
+  <line x1="120" y1="160" x2="180" y2="230" stroke="#333" stroke-width="2"/>
+  <line x1="120" y1="160" x2="180" y2="330" stroke="#333" stroke-width="2"/>
+  <line x1="580" y1="160" x2="450" y2="130" stroke="#333" stroke-width="2"/>
+  <line x1="580" y1="160" x2="450" y2="230" stroke="#333" stroke-width="2"/>
+  <line x1="580" y1="160" x2="450" y2="330" stroke="#333" stroke-width="2"/>
+  <line x1="350" y1="380" x2="350" y2="350" stroke="#333" stroke-width="2"/>
+  <text x="140" y="205" font-family="Arial" font-size="10" fill="#666">login</text>
+  <text x="140" y="265" font-family="Arial" font-size="10" fill="#666">join</text>
+  <text x="140" y="325" font-family="Arial" font-size="10" fill="#666">answer</text>
+  <text x="530" y="205" font-family="Arial" font-size="10" fill="#666">create</text>
+  <text x="530" y="265" font-family="Arial" font-size="10" fill="#666">start</text>
+  <text x="530" y="325" font-family="Arial" font-size="10" fill="#666">rounds</text>
+</svg>

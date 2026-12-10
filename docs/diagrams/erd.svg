@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="560" viewBox="0 0 700 560">
+  <rect x="20" y="20" width="660" height="520" fill="#f8f9fa" stroke="#333" stroke-width="2"/>
+  <text x="350" y="40" text-anchor="middle" font-family="Arial" font-size="18" font-weight="bold">Book Duel API — Entity Relationship Diagram</text>
+  <!-- Table box helper via inline rects -->
+  <g transform="translate(50, 70)">
+    <rect x="0" y="0" width="150" height="200" fill="#fff" stroke="#333" stroke-width="2"/>
+    <rect x="0" y="0" width="150" height="25" fill="#e9ecef" stroke="#333" stroke-width="2"/>
+    <text x="75" y="18" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">users</text>
+    <text x="8" y="42" font-family="Arial" font-size="11">PK user_id</text>
+    <text x="8" y="58" font-family="Arial" font-size="11">school_id UK</text>
+    <text x="8" y="74" font-family="Arial" font-size="11">full_name</text>
+    <text x="8" y="90" font-family="Arial" font-size="11">email UK</text>
+    <text x="8" y="106" font-family="Arial" font-size="11">role</text>
+    <text x="8" y="122" font-family="Arial" font-size="11">password_hash</text>
+    <text x="8" y="138" font-family="Arial" font-size="11">created_at</text>
+  </g>
+  <g transform="translate(230, 70)">
+    <rect x="0" y="0" width="150" height="200" fill="#fff" stroke="#333" stroke-width="2"/>
+    <rect x="0" y="0" width="150" height="25" fill="#e9ecef" stroke="#333" stroke-width="2"/>
+    <text x="75" y="18" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">question_sets</text>
+    <text x="8" y="42" font-family="Arial" font-size="11">PK question_set_id</text>
+    <text x="8" y="58" font-family="Arial" font-size="11">FK host_id</text>
+    <text x="8" y="74" font-family="Arial" font-size="11">title</text>
+    <text x="8" y="90" font-family="Arial" font-size="11">cover_path</text>
+    <text x="8" y="106" font-family="Arial" font-size="11">created_at</text>
+  </g>
+  <g transform="translate(410, 70)">
+    <rect x="0" y="0" width="150" height="200" fill="#fff" stroke="#333" stroke-width="2"/>
+    <rect x="0" y="0" width="150" height="25" fill="#e9ecef" stroke="#333" stroke-width="2"/>
+    <text x="75" y="18" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">questions</text>
+    <text x="8" y="42" font-family="Arial" font-size="11">PK question_id</text>
+    <text x="8" y="58" font-family="Arial" font-size="11">FK question_set_id</text>
+    <text x="8" y="74" font-family="Arial" font-size="11">text</text>
+    <text x="8" y="90" font-family="Arial" font-size="11">position</text>
+    <text x="8" y="106" font-family="Arial" font-size="11">time_limit_sec</text>
+    <text x="8" y="122" font-family="Arial" font-size="11">type</text>
+  </g>
+  <g transform="translate(50, 290)">
+    <rect x="0" y="0" width="150" height="170" fill="#fff" stroke="#333" stroke-width="2"/>
+    <rect x="0" y="0" width="150" height="25" fill="#e9ecef" stroke="#333" stroke-width="2"/>
+    <text x="75" y="18" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">choices</text>
+    <text x="8" y="42" font-family="Arial" font-size="11">PK choice_id</text>
+    <text x="8" y="58" font-family="Arial" font-size="11">FK question_id</text>
+    <text x="8" y="74" font-family="Arial" font-size="11">position</text>
+    <text x="8" y="90" font-family="Arial" font-size="11">is_correct</text>
+    <text x="8" y="106" font-family="Arial" font-size="11">text</text>
+  </g>
+  <g transform="translate(230, 290)">
+    <rect x="0" y="0" width="150" height="190" fill="#fff" stroke="#333" stroke-width="2"/>
+    <rect x="0" y="0" width="150" height="25" fill="#e9ecef" stroke="#333" stroke-width="2"/>
+    <text x="75" y="18" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">sessions</text>
+    <text x="8" y="42" font-family="Arial" font-size="11">PK session_id</text>
+    <text x="8" y="58" font-family="Arial" font-size="11">FK host_id</text>
+    <text x="8" y="74" font-family="Arial" font-size="11">FK question_set_id</text>
+    <text x="8" y="90" font-family="Arial" font-size="11">join_code UK</text>
+    <text x="8" y="106" font-family="Arial" font-size="11">status</text>
+    <text x="8" y="122" font-family="Arial" font-size="11">end_reason</text>
+    <text x="8" y="138" font-family="Arial" font-size="11">started_at, ended_at</text>
+  </g>
+  <g transform="translate(410, 290)">
+    <rect x="0" y="0" width="150" height="170" fill="#fff" stroke="#333" stroke-width="2"/>
+    <rect x="0" y="0" width="150" height="25" fill="#e9ecef" stroke="#333" stroke-width="2"/>
+    <text x="75" y="18" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">session_players</text>
+    <text x="8" y="42" font-family="Arial" font-size="11">PK session_player_id</text>
+    <text x="8" y="58" font-family="Arial" font-size="11">FK session_id</text>
+    <text x="8" y="74" font-family="Arial" font-size="11">FK user_id</text>
+    <text x="8" y="90" font-family="Arial" font-size="11">nickname</text>
+    <text x="8" y="106" font-family="Arial" font-size="11">hp, score</text>
+    <text x="8" y="122" font-family="Arial" font-size="11">UK(session_id,user_id)</text>
+  </g>
+  <g transform="translate(50, 480)">
+    <rect x="0" y="0" width="150" height="170" fill="#fff" stroke="#333" stroke-width="2"/>
+    <rect x="0" y="0" width="150" height="25" fill="#e9ecef" stroke="#333" stroke-width="2"/>
+    <text x="75" y="18" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">rounds</text>
+    <text x="8" y="42" font-family="Arial" font-size="11">PK round_id</text>
+    <text x="8" y="58" font-family="Arial" font-size="11">FK session_id</text>
+    <text x="8" y="74" font-family="Arial" font-size="11">FK question_id</text>
+    <text x="8" y="90" font-family="Arial" font-size="11">round_no</text>
+    <text x="8" y="106" font-family="Arial" font-size="11">deadline_at</text>
+    <text x="8" y="122" font-family="Arial" font-size="11">status, is_voided</text>
+    <text x="8" y="138" font-family="Arial" font-size="11">UK(session_id,round_no)</text>
+  </g>
+  <g transform="translate(230, 480)">
+    <rect x="0" y="0" width="150" height="170" fill="#fff" stroke="#333" stroke-width="2"/>
+    <rect x="0" y="0" width="150" height="25" fill="#e9ecef" stroke="#333" stroke-width="2"/>
+    <text x="75" y="18" text-anchor="middle" font-family="Arial" font-size="13" font-weight="bold">answers</text>
+    <text x="8" y="42" font-family="Arial" font-size="11">PK answer_id</text>
+    <text x="8" y="58" font-family="Arial" font-size="11">FK session_player_id</text>
+    <text x="8" y="74" font-family="Arial" font-size="11">FK round_id</text>
+    <text x="8" y="90" font-family="Arial" font-size="11">FK choice_id</text>
+    <text x="8" y="106" font-family="Arial" font-size="11">is_correct</text>
+    <text x="8" y="122" font-family="Arial" font-size="11">damage_taken</text>
+    <text x="8" y="138" font-family="Arial" font-size="11">score_earned</text>
+    <text x="8" y="154" font-family="Arial" font-size="11">UK(player_id, round_id)</text>
+  </g>
+  <!-- Relationship lines (1 to many) -->
+  <line x1="200" y1="90" x2="230" y2="90" stroke="#333" stroke-width="2"/>
+  <text x="213" y="84" font-family="Arial" font-size="10" fill="#666">1:many</text>
+  <line x1="305" y1="90" x2="410" y2="90" stroke="#333" stroke-width="2"/>
+  <text x="355" y="84" font-family="Arial" font-size="10" fill="#666">1:many</text>
+  <line x1="280" y1="270" x2="230" y2="270" stroke="#333" stroke-width="2"/>
+  <text x="253" y="264" font-family="Arial" font-size="10" fill="#666">1:many</text>
+  <line x1="380" y1="270" x2="410" y2="270" stroke="#333" stroke-width="2"/>
+  <text x="393" y="264" font-family="Arial" font-size="10" fill="#666">1:many</text>
+  <line x1="305" y1="480" x2="230" y2="480" stroke="#333" stroke-width="2"/>
+  <text x="253" y="474" font-family="Arial" font-size="10" fill="#666">1:many</text>
+  <line x1="380" y1="480" x2="410" y2="480" stroke="#333" stroke-width="2"/>
+  <text x="393" y="474" font-family="Arial" font-size="10" fill="#666">1:many</text>
+  <line x1="200" y1="170" x2="200" y2="275" stroke="#333" stroke-width="2"/>
+  <text x="207" y="220" font-family="Arial" font-size="10" fill="#666">1:many</text>
+  <line x1="305" y1="380" x2="305" y2="475" stroke="#333" stroke-width="2"/>
+  <text x="312" y="425" font-family="Arial" font-size="10" fill="#666">1:many</text>
+</svg>
