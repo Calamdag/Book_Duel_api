@@ -43,7 +43,7 @@ The database enforces its own rules: `UNIQUE` on `users.school_id`, `users.email
 
 ## 5. Quality
 
-38 Jest tests (unit tests with `jest.mock` for `decide` and `rank`, plus HTTP tests with supertest for auth, validation, duplicates, Hub endpoints and gameplay), 76.71% line coverage of `src`. The Postman collection has 121 requests with tests on every request, 0 failed on a fresh database, and plays a game to the end. The automatic check (`npm run check`) shows all lines green.
+41 Jest tests (unit tests with `jest.mock` for `decide` and `rank`, plus HTTP tests with supertest for auth, validation, duplicates, Hub endpoints and gameplay), 77.95% line coverage of `src`. The Postman collection has 121 requests with tests on every request, 0 failed on a fresh database, and plays a game to the end. The automatic check (`npm run check`) shows all lines green.
 
 ## 6. Deployment
 

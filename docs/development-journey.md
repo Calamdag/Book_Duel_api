@@ -80,7 +80,7 @@ Note before M1: I found that one commit on main had been made with the GitHub we
 
 - Dates worked: Dec 10, 2026 · Time spent: about 2 hours
 - Goal: write the Test Report and verify every check line is green before submitting.
-- What I built: verified npm test passes (38 tests, 76.71% coverage); verified Postman collection passes (121 requests, 0 failed, game played to the end); verified the automatic check scorecard (lines A to O); confirmed the live Render address is named in the README.
+- What I built: verified npm test passes (41 tests, 77.95% coverage); verified Postman collection passes (121 requests, 0 failed, game played to the end); verified the automatic check scorecard (lines A to O); confirmed the live Render address is named in the README.
 - Evidence: npm run check output, npm run test:coverage output, newman run report.
 - Problem I hit: line N (live API) cannot pass until the Render service is actually deployed and awake.
 - How I solved it: added the Live API line to the README; the live /health and /game-info checks will pass once the Render blueprint is created and the service wakes up.

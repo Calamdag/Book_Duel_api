@@ -6,7 +6,7 @@ All notable changes, newest first.
 - OpenAPI 3 document and Swagger UI at /api/v1/docs/ (28 operations)
 - Data dictionary and API reference generated from the database and OpenAPI file
 - Five portfolio documents and six diagrams complete
-- Jest tests: 38 tests, 76.71% line coverage
+- Jest tests: 41 tests, 77.95% line coverage
 - Postman collection: 121 requests, 0 failed, plays a game to the end
 - All automatic check lines A to O green
 
