@@ -28,6 +28,6 @@ async function main() {
 main()
   .catch((error) => {
     console.error('create-admin failed:', error.message);
-    process.exitCode = 1;
+    // Non-fatal: the API should still start even if admin creation fails.
   })
   .finally(() => sequelize.close());
