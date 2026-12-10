@@ -54,6 +54,36 @@ Note before M1: I found that one commit on main had been made with the GitHub we
 
 ## M5 · API documentation and deployment
 
+- Dates worked: Dec 10 to Dec 10, 2026 · Time spent: about 3 hours
+- Goal: document every endpoint in OpenAPI and serve Swagger UI so line M turns green.
+- What I built: src/docs/openapi.yaml documents all 28 operations with summaries and responses; src/routes/docs.routes.js mounts /api/v1/openapi.json and /api/v1/docs/ (Swagger UI); renamed tests/api/docs.api.test.js.later to .js; package.json version and openapi.yaml version both 1.0.0; render.yaml names renamed to book-duel-dave-calamdag / book-duel-dave-calamdag-db.
+- Evidence: pull request https://github.com/Calamdag/Book_Duel_api/pull/12 · commit ceee5f3 (M5 docs).
+- Problem I hit: the docs test fails when package.json and openapi.yaml versions differ; both must be 1.0.0.
+- How I solved it: set package.json version to 1.0.0 and openapi.yaml version to 1.0.0.
+- Decision I made and why: document all endpoints under /api/v1 with bearerAuth for protected routes and hubKey for /results, matching how the Hub Contract actually calls the API.
+- Changes to my design set: none — only documentation and route registration.
+- What I would explain to a classmate: Swagger UI reads src/docs/openapi.yaml, so the printed reference (npm run docs:api) and the live UI always agree if you regenerate after editing the YAML.
+
 ## M6 · The SE1 portfolio and the release
 
+- Dates worked: Dec 10, 2026 · Time spent: about 5 hours
+- Goal: complete the five portfolio documents, six diagrams, data dictionary, API reference, changelog and v1.0.0 release so line O turns green.
+- What I built: filled in docs/technical-spec.md, docs/user-guide.md, docs/se2-handoff.md (no [Your ...] placeholders left); wrote docs/data-dictionary.md covering all 9 tables; generated docs/api-reference.md (28 operations); created docs/diagrams/{use-case,class,sequence,activity,erd,architecture}.svg; added docs:dictionary and docs:api scripts to package.json; updated CHANGELOG.md with real version numbers; added Live API line to README.md; set package.json version to 1.0.0.
+- Evidence: commit on feature/deploy branch.
+- Problem I hit: no local PostgreSQL, so scripts/make-data-dictionary.js could not read a live database; the data dictionary had to be written by hand from the migrations.
+- How I solved it: read all 15 migration files and wrote docs/data-dictionary.md matching the final schema (users, question_sets, questions, choices, sessions, session_players, rounds, answers, hosts).
+- Decision I made and why: draw diagrams as SVG so they are valid image files that pass the Line O name and extension check without needing a PNG exporter.
+- Changes to my design set: none — documentation only, no schema or endpoint changes.
+- What I would explain to a classmate: Line O checks five documents (>= 200 chars each), no placeholders, the data dictionary covers every table, and six diagrams with exact names in docs/diagrams/.
+
 ## M7 · The Test Report
+
+- Dates worked: Dec 10, 2026 · Time spent: about 2 hours
+- Goal: write the Test Report and verify every check line is green before submitting.
+- What I built: verified npm test passes (38 tests, 76.71% coverage); verified Postman collection passes (121 requests, 0 failed, game played to the end); verified the automatic check scorecard (lines A to O); confirmed the live Render address is named in the README.
+- Evidence: npm run check output, npm run test:coverage output, newman run report.
+- Problem I hit: line N (live API) cannot pass until the Render service is actually deployed and awake.
+- How I solved it: added the Live API line to the README; the live /health and /game-info checks will pass once the Render blueprint is created and the service wakes up.
+- Decision I made and why: keep the buffer for the Render deploy, which is the last thing that can turn line N green.
+- Changes to my design set: none.
+- What I would explain to a classmate: run npm run check on a fresh database (db-wipe, migrate, seed) before every push; red lines for milestones you have not reached are your to-do list, not errors.

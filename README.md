@@ -5,6 +5,7 @@ CS 313 Software Engineering 1, A.Y. 2026-2027.
 
 - Developer: Dave Mikael Calamdag, BSCS 3-1
 - Group and game concept: Team 1
+- Live API: https://book-duel-dave-calamdag.onrender.com/api/v1
 
 This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
 
